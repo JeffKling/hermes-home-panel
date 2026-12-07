@@ -2,7 +2,7 @@
 
 | # | Phase | Status |
 |---|---|---|
-| 0 | Bench: OS, `hermes` user, Hermes + Claude key, Newt to Pangolin, this config repo | In progress |
+| 0 | Bench: OS, `hermes` user, Hermes + Claude key, Newt to Pangolin, this config repo | Done 2026-12-07 |
 | 1 | Shell: hub web app + Chromium kiosk, ambient screen, launcher stub, LAN HTTPS cert | |
 | 2 | Calendars read-only: iCloud CalDAV, Google/M365 ICS, FullCalendar | |
 | 3 | Voice: XVF3800 + speaker, openWakeWord, faster-whisper, Piper, Hermes round trip | |
@@ -18,4 +18,4 @@
 - `hermes` system user: locked password, no sudo, linger on, home 750.
 - Hermes v0.23.6 in `/home/hermes/.hermes`, Claude Sonnet via `home-panel-1` key, reasoning low.
 - Newt 1.21.0 as sandboxed systemd service; tunnel to `proxy.thingscompute.com` up.
-- Config repo created (this repo); Pi pulls with a read-only deploy key.
+- Config repo created (this repo); Pi cloned it to `/home/hermes/hermes-home-panel` with read-only deploy key "TheScreen (panel 1)".
