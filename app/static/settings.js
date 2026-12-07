@@ -210,8 +210,7 @@ const Settings = (() => {
         row("Version", `<span class="val">${esc(about.version)}</span>`) +
         row("Running for", `<span class="val">${about.uptime_hours} hours</span>`) +
         row("Free space", `<span class="val">${about.disk_free_gb} GB</span>`) +
-        row("Photos", `<span class="val">${about.photos} from Nextcloud &middot; last sync ${esc(sync)}</span>`) +
-        `<div class="set-actions">${button("reload", "Reload the panel")}</div>`;
+        row("Photos", `<span class="val">${about.photos} from Nextcloud &middot; last sync ${esc(sync)}</span>`);
     },
   };
 

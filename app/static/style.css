@@ -508,3 +508,6 @@ body.theme-parchment #osk { background: #3b2314; border-top: 2px solid #b8914a; 
 body.theme-parchment .k-row button { background: #5a2e1b; border-color: #2a140a; }
 body.theme-parchment .k-row button.on, body.theme-parchment .k-row button.done { background: #b8914a; color: #2a140a !important; }
 body.theme-parchment .k-title { color: rgba(241, 217, 160, 0.7); font-style: italic; }
+
+.set-foot { display: flex; justify-content: flex-end; margin-top: 1.2vh; }
+body.theme-parchment .set-foot .act { background: transparent; border: 1px solid rgba(241, 217, 160, 0.45); }
