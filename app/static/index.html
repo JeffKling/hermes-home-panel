@@ -3,10 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <title>Home Panel</title>
+  <title>Orozco Family Home Panel</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <script>/* apply last theme before first paint, so boot shows no dark flash */
+    try { var t = localStorage.getItem('panelTheme'); if (t) document.body.classList.add('theme-' + t); } catch (e) {}
+  </script>
   <div id="photo-a" class="photo"></div>
   <div id="photo-b" class="photo"></div>
   <div class="shade"></div>

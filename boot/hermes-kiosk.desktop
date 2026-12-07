@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Hermes Panel Kiosk
+Comment=Panel only, no desktop
+Exec=labwc -C /etc/hermes-panel/labwc
+Type=Application
+DesktopNames=wlroots

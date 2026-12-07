@@ -139,6 +139,7 @@ async function boot() {
   } catch { /* run with defaults */ }
 
   if (cfg.ambient.theme) document.body.classList.add(`theme-${cfg.ambient.theme}`);
+  try { localStorage.setItem("panelTheme", cfg.ambient.theme || ""); } catch { /* no storage */ }
   buildLauncher();
   tickClock();
   setInterval(tickClock, 1000);
