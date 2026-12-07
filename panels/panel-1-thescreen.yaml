@@ -1,0 +1,66 @@
+# Panel 1 - Jeff's home. No secrets in this file.
+
+panel:
+  id: panel-1
+  hostname: TheScreen
+  location: Jeff's home
+  timezone: America/New_York
+  owner: Jeff
+
+hardware:
+  board: pi5-8gb
+  display: CAPERAVE 15.6in FHD touch (HDMI video + USB touch)
+  mic: xvf3800-linear           # reSpeaker Flex XVF3800 Linear-4, mic strip in the bezel
+  speaker: adafruit-1669        # one 4 ohm 3W speaker on the XVF3800 output
+  storage: sd                   # move to NVMe (Pimoroni NVMe Base) before wall install; SD stays as fallback boot
+
+model:
+  provider: anthropic
+  name: claude-sonnet-5-5
+  reasoning_effort: low
+  console_workspace: home-panel-1   # $20/month cap
+
+voice:
+  wake_word: true
+  stt: faster-whisper
+  stt_model: base.en
+  tts: piper                    # VoiceStudio optional later on the Mac mini
+  tts_voice: en_US-lessac-medium
+
+remote_access:
+  method: pangolin
+  endpoint: https://proxy.thingscompute.com
+  site_name: TheScreen
+  public_resources: []
+
+modules:
+  calendar: true
+  ambient: true
+  launcher: true
+  lists: true                   # Google Tasks
+  chores: false                 # off on panel 1
+  rewards: false
+  homelab_status: false         # optional, later
+  smart_home: false             # optional, later
+  voice_satellites: false       # optional Pi Zero 2 W pucks, later
+
+calendars:
+  # Shape: name, provider, access, secret (env var name), color
+  # Phase 2 = read-only; Phase 4 adds write via Google API / Microsoft Graph.
+  # If a voice command names no calendar, the panel asks which one; every write is confirmed.
+  - name: TBD-iCloud
+    provider: icloud-caldav
+    access: read
+    secret: ICLOUD_CALDAV_APP_PASSWORD
+  - name: TBD-Google
+    provider: ics
+    access: read
+    secret: GOOGLE_CAL_ICS_URL_1
+  - name: TBD-M365
+    provider: ics
+    access: read
+    secret: M365_CAL_ICS_URL_1
+
+clients:
+  ipads: []
+  phones_allowed: true

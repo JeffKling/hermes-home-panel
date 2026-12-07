@@ -1,0 +1,27 @@
+# Secrets - never commit
+*.env
+!secrets.example.env
+.env*
+*.pem
+*.key
+id_*
+deploy_*
+auth.json
+credentials*.json
+token*.json
+
+# Runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+cache/
+backups/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

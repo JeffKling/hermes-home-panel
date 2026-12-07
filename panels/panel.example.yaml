@@ -1,0 +1,56 @@
+# Template for a new panel. Copy to panels/panel-N-<hostname>.yaml and fill in.
+# No secrets here - reference them by name; values live in /etc/hermes-panel/secrets.env.
+
+panel:
+  id: panel-N
+  hostname: CHANGE-ME
+  location: CHANGE-ME
+  timezone: America/New_York
+  owner: CHANGE-ME              # who this panel serves
+
+hardware:
+  board: pi4-4gb                # pi5-8gb | pi4-4gb | pi4-8gb
+  display: CHANGE-ME
+  mic: xvf3800-linear           # xvf3800-linear | wm8960-hat | usb-speakerphone
+  storage: sd                   # sd | nvme | usb-ssd
+
+model:
+  provider: anthropic           # model endpoint is a setting; swap for a local host later
+  name: claude-sonnet-5-5
+  reasoning_effort: low
+  console_workspace: home-panel-N   # its own capped Claude Console workspace
+
+voice:
+  wake_word: true
+  stt: faster-whisper           # set to a remote endpoint if local STT is too slow (Pi 4)
+  stt_model: base.en
+  tts: piper
+  tts_voice: en_US-lessac-medium
+
+remote_access:
+  method: pangolin
+  endpoint: https://proxy.thingscompute.com
+  site_name: CHANGE-ME
+  public_resources: []          # admin UI and SSH are never public
+
+modules:
+  calendar: true
+  ambient: true                 # clock, weather, photos
+  launcher: true
+  lists: true                   # Google Tasks
+  chores: false
+  rewards: false
+  homelab_status: false
+  smart_home: false
+  voice_satellites: false
+
+calendars: []                   # see panel-1 for the shape
+
+chores:
+  approval: parent              # parent approves completions before points post
+  redemption_requires_pin: true
+  earners: []                   # set on the panel's own config
+
+clients:
+  ipads: []                     # paired devices, by friendly name
+  phones_allowed: true
