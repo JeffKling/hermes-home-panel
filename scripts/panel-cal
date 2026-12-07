@@ -4,6 +4,8 @@
 #   sudo panel-cal secret google    save the Google OAuth client ID + secret
 #   sudo panel-cal auth google      sign in to Google through an SSH tunnel
 #   sudo panel-cal pick             choose which calendars the panel shows
+#   sudo panel-cal secret photos    save the Nextcloud photo share link + password
+#   sudo panel-cal photos           sync photos now
 #   sudo panel-cal status | show [days]
 # Secrets go only to /etc/hermes-panel/secrets.env (root:panel 640); tokens to
 # /var/lib/hermes-panel/auth (panel 700). Everything except `secret` runs as the panel user.
@@ -44,9 +46,17 @@ case "${1:-status}" in
         echo -e "${CYAN}Google: OAuth client from Google Cloud console (Desktop app)${RESET}"
         set_secret GOOGLE_OAUTH_CLIENT_ID "Client ID" no
         set_secret GOOGLE_OAUTH_CLIENT_SECRET "Client secret (hidden)" yes ;;
-      *) echo "usage: sudo panel-cal secret icloud|google"; exit 1 ;;
+      photos)
+        echo -e "${CYAN}Photos: a read-only Nextcloud share link (https://.../s/XXXX) and its password${RESET}"
+        set_secret PHOTOS_SHARE_URL "Share link" no
+        set_secret PHOTOS_SHARE_PASSWORD "Share password (hidden)" yes ;;
+      *) echo "usage: sudo panel-cal secret icloud|google|photos"; exit 1 ;;
     esac
     systemctl restart hermes-panel ;;
+  photos)   # sync now and show the result
+    systemctl start hermes-panel-photos.service
+    journalctl -u hermes-panel-photos.service -n 15 --no-pager -o cat
+    exit 0 ;;
   auth|pick)
     run_as_panel "$@" && systemctl restart hermes-panel ;;
   *)

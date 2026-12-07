@@ -71,6 +71,7 @@ fi
 install -d -m 755 -o panel -g panel "$STATE_DIR"
 install -d -m 700 -o panel -g panel "$STATE_DIR/auth"                               # OAuth tokens
 install -d -m 2755 -o "$KIOSK_USER" -g panel "$PHOTO_DIR"
+install -d -m 755 -o panel -g panel "$PHOTO_DIR/nextcloud"                       # synced from Nextcloud by the photos timer
 
 # --- systemd service: localhost only, sandboxed ----------------------------------------
 cat > /etc/systemd/system/hermes-panel.service <<'EOF'
@@ -102,8 +103,44 @@ RestrictSUIDSGID=yes
 WantedBy=multi-user.target
 EOF
 
+# --- Photo sync from a Nextcloud share: hourly, as panel, sandboxed --------------------
+cat > /etc/systemd/system/hermes-panel-photos.service <<'UNIT'
+[Unit]
+Description=Hermes Home Panel - sync photos from Nextcloud share
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=panel
+Group=panel
+Environment=PANEL_PHOTOS=/var/lib/hermes-panel/photos
+EnvironmentFile=-/etc/hermes-panel/secrets.env
+WorkingDirectory=/opt/hermes-panel
+ExecStart=/opt/hermes-panel/venv/bin/python -m app.photosync
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/hermes-panel/photos/nextcloud
+UNIT
+cat > /etc/systemd/system/hermes-panel-photos.timer <<'UNIT'
+[Unit]
+Description=Hourly photo sync for the Hermes Home Panel
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=1h
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target
+UNIT
+
 systemctl daemon-reload
 systemctl enable hermes-panel >/dev/null 2>&1
+systemctl enable --now hermes-panel-photos.timer >/dev/null 2>&1 && echo -e "${GREEN}OK: hourly photo sync timer on${RESET}"
 systemctl restart hermes-panel && echo -e "${GREEN}OK: hermes-panel (re)started${RESET}"
 
 # --- Verify ----------------------------------------------------------------------

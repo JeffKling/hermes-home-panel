@@ -100,6 +100,10 @@ async function loadPhotos() {
   try {
     const r = await fetch("/api/photos");
     photos = (await r.json()).photos || [];
+    for (let i = photos.length - 1; i > 0; i--) {          // shuffle so the order changes each day
+      const j = Math.floor(Math.random() * (i + 1));
+      [photos[i], photos[j]] = [photos[j], photos[i]];
+    }
   } catch { photos = []; }
 }
 
@@ -110,12 +114,12 @@ function nextPhoto() {
   const back = front === "photo-a" ? "photo-b" : "photo-a";
   const img = new Image();
   img.onload = () => {
-    $(back).style.backgroundImage = `url("/photos/${encodeURIComponent(name)}")`;
+    $(back).style.backgroundImage = `url("/photos/${name.split("/").map(encodeURIComponent).join("/")}")`;
     $(back).classList.add("show");
     $(front).classList.remove("show");
     front = back;
   };
-  img.src = `/photos/${encodeURIComponent(name)}`;
+  img.src = `/photos/${name.split("/").map(encodeURIComponent).join("/")}`;
 }
 
 // ---- Launcher ----------------------------------------------------------------

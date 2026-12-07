@@ -118,21 +118,26 @@ async def get_weather() -> JSONResponse:
 
 @app.get("/api/photos")
 def list_photos() -> dict[str, list[str]]:
+    """Photos dropped in the folder by hand, plus the Nextcloud-synced ones in nextcloud/."""
     if not PHOTO_DIR.is_dir():
         return {"photos": []}
-    names = sorted(
-        p.name for p in PHOTO_DIR.iterdir() if p.is_file() and p.suffix.lower() in PHOTO_EXTS
-    )
-    return {"photos": names}
+    names = []
+    for p in PHOTO_DIR.rglob("*"):
+        rel = p.relative_to(PHOTO_DIR)
+        if (p.is_file() and p.suffix.lower() in PHOTO_EXTS and len(rel.parts) <= 2
+                and not any(part.startswith(".") for part in rel.parts)):
+            names.append(rel.as_posix())
+    return {"photos": sorted(names)}
 
 
-@app.get("/photos/{name}")
+@app.get("/photos/{name:path}")
 def get_photo(name: str) -> FileResponse:
-    # Plain file names only - no paths, no traversal.
-    if "/" in name or "\\" in name or name.startswith("."):
+    # Only files inside the photo folder (one subfolder deep), no dotfiles, no traversal.
+    parts = name.split("/")
+    if len(parts) > 2 or any(not p or p.startswith(".") or "\\" in p for p in parts):
         raise HTTPException(status_code=400, detail="bad name")
-    path = PHOTO_DIR / name
-    if path.suffix.lower() not in PHOTO_EXTS or not path.is_file():
+    path = (PHOTO_DIR / name).resolve()
+    if PHOTO_DIR.resolve() not in path.parents or path.suffix.lower() not in PHOTO_EXTS or not path.is_file():
         raise HTTPException(status_code=404, detail="not found")
     return FileResponse(path, headers={"Cache-Control": "max-age=3600"})
 
