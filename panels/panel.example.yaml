@@ -56,12 +56,9 @@ modules:
   smart_home: false
   voice_satellites: false
 
-calendars: []                   # see panel-1 for the shape
-
-chores:
-  approval: parent              # parent approves completions before points post
-  redemption_requires_pin: true
-  earners: []                   # set on the panel's own config
+calendars:
+  # choose calendars on the device: sudo panel-cal pick
+  agenda_days: 4
 
 clients:
   ipads: []                     # paired devices, by friendly name

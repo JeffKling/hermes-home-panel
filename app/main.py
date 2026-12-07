@@ -1,13 +1,15 @@
-"""Hermes Home Panel - hub web app (Phase 1: ambient screen + launcher stub).
+"""Hermes Home Panel - hub web app (ambient screen, launcher, calendars).
 
-Runs as the `panel` system user, bound to 127.0.0.1 only. No secrets are read
-or returned here in Phase 1.
+Runs as the `panel` system user, bound to 127.0.0.1 only. Calendar secrets come
+from the environment (secrets.env) and are never returned to the browser.
 """
 
 from __future__ import annotations
 
+import asyncio
 import os
 import time
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +18,9 @@ import yaml
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from zoneinfo import ZoneInfo
+
+from app.cal import service as calendar_service
 
 APP_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = Path(os.environ.get("PANEL_CONFIG", "/etc/hermes-panel/panel.yaml"))
@@ -51,6 +56,8 @@ def public_config(cfg: dict[str, Any]) -> dict[str, Any]:
         },
         "location": {"name": loc.get("name", "")},
         "modules": cfg.get("modules", {}),
+        "calendar": {"agenda_days": cfg.get("calendars", {}).get("agenda_days", 4)
+                     if isinstance(cfg.get("calendars"), dict) else 4},
         "ambient": {
             "photo_interval_seconds": ambient.get("photo_interval_seconds", 30),
             "clock_24h": ambient.get("clock_24h", False),
@@ -125,6 +132,20 @@ def get_photo(name: str) -> FileResponse:
     if path.suffix.lower() not in PHOTO_EXTS or not path.is_file():
         raise HTTPException(status_code=404, detail="not found")
     return FileResponse(path, headers={"Cache-Control": "max-age=3600"})
+
+
+@app.get("/api/calendar")
+async def get_calendar(start: str | None = None, days: int = 7) -> dict[str, Any]:
+    """Merged events from the selected calendars, start..start+days (panel time zone)."""
+    if not load_config().get("modules", {}).get("calendar"):
+        raise HTTPException(status_code=404, detail="calendar module off")
+    days = max(1, min(days, 42))
+    try:
+        start_day = date.fromisoformat(start) if start else None
+    except ValueError:
+        raise HTTPException(status_code=400, detail="start must be YYYY-MM-DD") from None
+    tz = ZoneInfo(load_config().get("panel", {}).get("timezone", "America/New_York"))
+    return await asyncio.to_thread(calendar_service.get_events, tz, days, start_day)
 
 
 app.mount("/", StaticFiles(directory=APP_DIR / "static", html=True), name="static")

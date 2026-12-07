@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# panel-cal - calendar setup for the Orozco Family Home Panel. Always run with sudo.
+#   sudo panel-cal secret icloud    save Apple ID + app-specific password (typed, never echoed)
+#   sudo panel-cal secret google    save the Google OAuth client ID + secret
+#   sudo panel-cal auth google      sign in to Google through an SSH tunnel
+#   sudo panel-cal pick             choose which calendars the panel shows
+#   sudo panel-cal status | show [days]
+# Secrets go only to /etc/hermes-panel/secrets.env (root:panel 640); tokens to
+# /var/lib/hermes-panel/auth (panel 700). Everything except `secret` runs as the panel user.
+set -u
+CYAN='\e[36m'; GREEN='\e[32m'; YELLOW='\e[33m'; RED='\e[31m'; RESET='\e[0m'
+SECRETS=/etc/hermes-panel/secrets.env
+
+[ "$(id -u)" -eq 0 ] || { echo -e "${RED}run with sudo: sudo panel-cal $*${RESET}"; exit 1; }
+
+set_secret() {  # name, prompt, hidden(yes/no)
+  local name=$1 prompt=$2 hidden=$3 value tmp
+  if [ "$hidden" = yes ]; then read -rsp "$prompt: " value; echo; else read -rp "$prompt: " value; fi
+  value=$(printf '%s' "$value" | tr -d '[:space:]')
+  [ -n "$value" ] || { echo -e "${YELLOW}empty - $name left unchanged${RESET}"; return; }
+  tmp=$(mktemp)
+  grep -v "^${name}=" "$SECRETS" > "$tmp" 2>/dev/null || true
+  printf '%s=%s\n' "$name" "$value" >> "$tmp"
+  install -m 640 -o root -g panel "$tmp" "$SECRETS"
+  rm -f "$tmp"
+  echo -e "${GREEN}OK: $name saved${RESET}"
+}
+
+run_as_panel() {
+  sudo -u panel env -i PATH=/usr/bin:/bin HOME=/var/lib/hermes-panel LANG=C.UTF-8 TERM="${TERM:-xterm}" \
+    PANEL_CONFIG=/etc/hermes-panel/panel.yaml bash -c \
+    'set -a; . /etc/hermes-panel/secrets.env; set +a; cd /opt/hermes-panel && exec venv/bin/python -m app.panelcal "$@"' \
+    panel-cal "$@"
+}
+
+case "${1:-status}" in
+  secret)
+    case "${2:-}" in
+      icloud)
+        echo -e "${CYAN}iCloud: the Apple ID email that owns the calendars, and an app-specific password${RESET}"
+        set_secret ICLOUD_CALDAV_USER "Apple ID email" no
+        set_secret ICLOUD_CALDAV_APP_PASSWORD "App-specific password (hidden)" yes ;;
+      google)
+        echo -e "${CYAN}Google: OAuth client from Google Cloud console (Desktop app)${RESET}"
+        set_secret GOOGLE_OAUTH_CLIENT_ID "Client ID" no
+        set_secret GOOGLE_OAUTH_CLIENT_SECRET "Client secret (hidden)" yes ;;
+      *) echo "usage: sudo panel-cal secret icloud|google"; exit 1 ;;
+    esac
+    systemctl restart hermes-panel ;;
+  auth|pick)
+    run_as_panel "$@" && systemctl restart hermes-panel ;;
+  *)
+    run_as_panel "$@" ;;
+esac

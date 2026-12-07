@@ -57,21 +57,11 @@ modules:
   voice_satellites: false       # optional Pi Zero 2 W pucks, later
 
 calendars:
-  # Shape: name, provider, access, secret (env var name), color
-  # Phase 2 = read-only; Phase 4 adds write via Google API / Microsoft Graph.
-  # If a voice command names no calendar, the panel asks which one; every write is confirmed.
-  - name: TBD-iCloud
-    provider: icloud-caldav
-    access: read
-    secret: ICLOUD_CALDAV_APP_PASSWORD
-  - name: TBD-Google
-    provider: ics
-    access: read
-    secret: GOOGLE_CAL_ICS_URL_1
-  - name: TBD-M365
-    provider: ics
-    access: read
-    secret: M365_CAL_ICS_URL_1
+  # Sources: iCloud (CalDAV, app-specific password) and Google (OAuth). No M365 for now.
+  # Which calendars show, their labels and ink colours are chosen on the Pi with
+  #   sudo panel-cal pick      (saved in /var/lib/hermes-panel/calendars.json, not in git)
+  # Phase 4: voice can add events; if no calendar is named the panel asks, and every write is confirmed.
+  agenda_days: 4              # days shown on the ambient screen
 
 clients:
   ipads: []

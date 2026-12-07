@@ -17,7 +17,7 @@ const wmo = (c) => WMO[c] || ["—", "·"];
 
 // ---- Launcher tiles: module key -> tile, phase it arrives in ---------------
 const TILES = [
-  { key: "calendar", label: "Calendar", icon: "📅", phase: 2 },
+  { key: "calendar", label: "Calendar", icon: "📅", phase: 2, open: () => Cal.open() },
   { key: "lists",    label: "Lists",    icon: "📝", phase: 4 },
   { key: "chores",   label: "Chores",   icon: "⭐", phase: 7 },
   { key: "smart_home", label: "Home",   icon: "💡", phase: 8 },
@@ -124,9 +124,9 @@ function buildLauncher() {
   nav.innerHTML = "";
   TILES.filter((t) => cfg.modules[t.key]).forEach((t) => {
     const b = document.createElement("button");
-    b.className = "tile soon";
+    b.className = t.open ? "tile" : "tile soon";
     b.innerHTML = `<span class="t-icon">${t.icon}</span><span>${t.label}</span>`;
-    b.addEventListener("click", () => toast(`${t.label} arrives in phase ${t.phase}`));
+    b.addEventListener("click", () => (t.open ? t.open() : toast(`${t.label} arrives in phase ${t.phase}`)));
     nav.appendChild(b);
   });
 }
@@ -141,6 +141,7 @@ async function boot() {
   if (cfg.ambient.theme) document.body.classList.add(`theme-${cfg.ambient.theme}`);
   try { localStorage.setItem("panelTheme", cfg.ambient.theme || ""); } catch { /* no storage */ }
   buildLauncher();
+  if (cfg.modules.calendar && typeof Cal !== "undefined") Cal.init();
   tickClock();
   setInterval(tickClock, 1000);
   setInterval(drift, 3 * 60 * 1000);
@@ -160,5 +161,3 @@ async function boot() {
     if (n.getHours() === 3 && n.getMinutes() === 30) location.reload();
   }, 60 * 1000);
 }
-
-boot();

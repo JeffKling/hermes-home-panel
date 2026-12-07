@@ -18,6 +18,7 @@
     <section id="clock-block">
       <div id="time">--:--</div>
       <div id="date"></div>
+      <div id="agenda" hidden></div>
     </section>
 
     <section id="weather" hidden>
@@ -36,6 +37,26 @@
   <nav id="launcher"></nav>
   <div id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Calendar: an open book, one week across two pages -->
+  <div id="cal-view" hidden>
+    <div class="book">
+      <header class="bk-head">
+        <button id="cal-prev" class="bk-btn" aria-label="Previous week">&lsaquo;</button>
+        <div id="cal-range" class="bk-range"></div>
+        <button id="cal-next" class="bk-btn" aria-label="Next week">&rsaquo;</button>
+        <button id="cal-today" class="bk-btn bk-text">Today</button>
+        <button id="cal-close" class="bk-btn bk-text" aria-label="Close">Close</button>
+      </header>
+      <div class="pages">
+        <div id="cal-left" class="page left"></div>
+        <div id="cal-right" class="page right"></div>
+      </div>
+      <footer id="cal-key" class="bk-key"></footer>
+    </div>
+  </div>
+
   <script src="/app.js"></script>
+  <script src="/calendar.js"></script>
+  <script>boot();</script>
 </body>
 </html>

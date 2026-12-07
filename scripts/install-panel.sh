@@ -49,6 +49,7 @@ rsync -a --delete --exclude '__pycache__' "$REPO_DIR/app/" "$APP_ROOT/app/"
 chown -R root:root "$APP_ROOT/app"; chmod -R go-w "$APP_ROOT/app"
 install -d -m 755 "$APP_ROOT/bin"
 install -m 755 "$REPO_DIR/scripts/install-kiosk.sh" "$APP_ROOT/bin/install-kiosk.sh"   # screen can't read /home/hermes
+install -m 755 "$REPO_DIR/scripts/panel-cal" /usr/local/bin/panel-cal                # calendar setup (sudo panel-cal)
 echo -e "${GREEN}OK: app synced to ${APP_ROOT}/app, kiosk installer at ${APP_ROOT}/bin${RESET}"
 
 # --- Python env ---------------------------------------------------------------------
@@ -68,6 +69,7 @@ fi
 
 # --- State + photos: the kiosk user can drop photos in, panel can read them ------------
 install -d -m 755 -o panel -g panel "$STATE_DIR"
+install -d -m 700 -o panel -g panel "$STATE_DIR/auth"                               # OAuth tokens
 install -d -m 2755 -o "$KIOSK_USER" -g panel "$PHOTO_DIR"
 
 # --- systemd service: localhost only, sandboxed ----------------------------------------
