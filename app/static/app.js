@@ -136,6 +136,15 @@ function buildLauncher() {
   });
 }
 
+// ---- Theme -------------------------------------------------------------------
+// The page applies the last theme before first paint (index.html), so a change must
+// also remove the old class, not just add the new one.
+function applyTheme(theme) {
+  [...document.body.classList].filter((c) => c.startsWith("theme-")).forEach((c) => document.body.classList.remove(c));
+  if (theme) document.body.classList.add(`theme-${theme}`);
+  try { localStorage.setItem("panelTheme", theme || ""); } catch { /* no storage */ }
+}
+
 // ---- Boot ------------------------------------------------------------------
 async function boot() {
   try {
@@ -143,8 +152,7 @@ async function boot() {
     if (r.ok) cfg = await r.json();
   } catch { /* run with defaults */ }
 
-  if (cfg.ambient.theme) document.body.classList.add(`theme-${cfg.ambient.theme}`);
-  try { localStorage.setItem("panelTheme", cfg.ambient.theme || ""); } catch { /* no storage */ }
+  applyTheme(cfg.ambient.theme);
   buildLauncher();
   if (cfg.modules.calendar && typeof Cal !== "undefined") Cal.init();
   if (typeof Settings !== "undefined") Settings.init();

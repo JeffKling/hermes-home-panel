@@ -34,6 +34,7 @@ const Settings = (() => {
     try {
       const d = await api("settings", { body: { patch } });
       values = d.values; dirty = true; toast(msg);
+      if ("ambient.theme" in patch) applyTheme(values["ambient.theme"]);   // show the new look right away
     } catch (e) { if (e.message !== "locked") toast(e.message); }
     render();
   }
