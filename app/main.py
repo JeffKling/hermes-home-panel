@@ -32,6 +32,9 @@ app = FastAPI(title="Hermes Home Panel", docs_url=None, redoc_url=None)
 
 _weather_cache: dict[str, Any] = {"at": 0.0, "data": None}
 
+# Changes whenever the installed page files change; open panels reload themselves when it does.
+BUILD = str(int(max(p.stat().st_mtime for p in (APP_DIR / "static").rglob("*") if p.is_file())))
+
 
 def load_config() -> dict[str, Any]:
     """Read the panel YAML fresh each call so edits apply without a restart."""
@@ -69,7 +72,7 @@ def public_config(cfg: dict[str, Any]) -> dict[str, Any]:
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
-    return {"ok": True, "config_found": CONFIG_PATH.exists(), "time": int(time.time())}
+    return {"ok": True, "config_found": CONFIG_PATH.exists(), "time": int(time.time()), "build": BUILD}
 
 
 @app.get("/api/config")

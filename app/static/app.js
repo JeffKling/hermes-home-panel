@@ -155,6 +155,16 @@ async function boot() {
   setInterval(nextPhoto, secs * 1000);
   setInterval(loadPhotos, 30 * 60 * 1000);   // pick up new photos without reload
 
+  // Pick up updates: when the installed page files change, reload (checked every minute).
+  let build = null;
+  setInterval(async () => {
+    try {
+      const h = await (await fetch("/api/health", { cache: "no-store" })).json();
+      if (build && h.build && h.build !== build) location.reload();
+      build = h.build || build;
+    } catch { /* service restarting; try again next minute */ }
+  }, 60 * 1000);
+
   // Reload once a day at ~3:30 so code updates and memory leaks don't pile up.
   setInterval(() => {
     const n = new Date();
