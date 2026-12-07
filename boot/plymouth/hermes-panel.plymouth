@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Hermes Panel
+Description=Parchment boot screen for the Hermes Home Panel
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/hermes-panel
+ScriptFile=/usr/share/plymouth/themes/hermes-panel/hermes-panel.script

@@ -1,0 +1,7 @@
+# Parchment background (#efe2c4) with the logo centred; scales to any resolution
+Window.SetBackgroundTopColor(0.937, 0.886, 0.769);
+Window.SetBackgroundBottomColor(0.937, 0.886, 0.769);
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(Window.GetX() + Window.GetWidth() / 2 - logo.image.GetWidth() / 2);
+logo.sprite.SetY(Window.GetY() + Window.GetHeight() / 2 - logo.image.GetHeight() / 2);

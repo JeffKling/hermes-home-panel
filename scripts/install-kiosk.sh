@@ -50,15 +50,21 @@ EOF
 chmod 755 "$LAUNCHER"
 echo -e "${GREEN}OK: launcher at ${LAUNCHER}${RESET}"
 
-# Autostart entry for the labwc (Wayland) desktop session
+# Autostart entries for the labwc (Wayland) session, rewritten each run:
+#   backdrop - parchment + Hermes logo straight away, so the desktop never shows
+#   kiosk    - Chromium once the web app answers
 install -d "$AUTOSTART_DIR"
 touch "$AUTOSTART"
-if grep -q "$MARK" "$AUTOSTART"; then
-  echo -e "${CYAN}autostart entry already present${RESET}"
+sed -i "/$MARK/d" "$AUTOSTART"
+LOGO=/opt/hermes-panel/app/static/boot/logo.png
+if command -v swaybg >/dev/null && [ -f "$LOGO" ]; then
+  echo "swaybg -c '#efe2c4' -i $LOGO -m center & $MARK" >> "$AUTOSTART"
+  echo -e "${GREEN}OK: parchment backdrop added${RESET}"
 else
-  echo "$LAUNCHER & $MARK" >> "$AUTOSTART"
-  echo -e "${GREEN}OK: added to ${AUTOSTART}${RESET}"
+  echo -e "${YELLOW}WARNING: swaybg or logo missing - run install-boot-splash.sh first for the backdrop${RESET}"
 fi
+echo "$LAUNCHER & $MARK" >> "$AUTOSTART"
+echo -e "${GREEN}OK: kiosk entry in ${AUTOSTART}${RESET}"
 
 echo -e "${CYAN}-- Check --${RESET}"
 echo "session type: ${XDG_SESSION_TYPE:-unknown (normal over SSH)}"
