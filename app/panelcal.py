@@ -45,6 +45,8 @@ def status() -> None:
         print(f"Google : {Y}client saved, not signed in (sudo panel-cal auth google){X}")
     else:
         print(f"Google : {Y}not set up (sudo panel-cal secret google){X}")
+    print(f"Photos : {'share link saved' if os.environ.get('PHOTOS_SHARE_URL') else Y + 'not set up (sudo panel-cal secret photos)' + X}")
+    print(f"Settings PIN : {'set' if os.environ.get('PANEL_ADMIN_PIN') else Y + 'not set (sudo panel-cal secret pin)' + X}")
     print(f"{C}-- Shown on the panel --{X}")
     sel = load_selection()
     if not sel:

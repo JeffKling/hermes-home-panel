@@ -46,6 +46,7 @@ fi
 # --- Code: root-owned, read-only to the service ------------------------------------
 install -d -m 755 "$APP_ROOT"
 rsync -a --delete --exclude '__pycache__' "$REPO_DIR/app/" "$APP_ROOT/app/"
+git -c safe.directory="$REPO_DIR" -C "$REPO_DIR" log -1 --format="%h %cd" --date=format:"%Y-%m-%d %H:%M" > "$APP_ROOT/app/VERSION" 2>/dev/null || true
 chown -R root:root "$APP_ROOT/app"; chmod -R go-w "$APP_ROOT/app"
 install -d -m 755 "$APP_ROOT/bin"
 install -m 755 "$REPO_DIR/scripts/install-kiosk.sh" "$APP_ROOT/bin/install-kiosk.sh"   # screen can't read /home/hermes

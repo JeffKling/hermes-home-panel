@@ -6,30 +6,61 @@ Read-only use today; the same login allows creating events in Phase 4.
 
 from __future__ import annotations
 
+import json
 import os
+import time
 from datetime import date, datetime, timedelta
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from .common import Calendar, Event
+from .common import AUTH_DIR, Calendar, Event, write_private
 
 URL = "https://caldav.icloud.com"
 
 
-def _client(url: str = URL):
+LOGIN_FILE = AUTH_DIR / "icloud.json"   # written when signing in from the Settings book
+
+
+def _creds() -> tuple[str, str]:
+    """Sign-in from the Settings book wins; otherwise the one saved with panel-cal."""
+    try:
+        d = json.loads(LOGIN_FILE.read_text(encoding="utf-8"))
+        if d.get("user") and d.get("password"):
+            return d["user"], d["password"]
+    except (FileNotFoundError, ValueError):
+        pass
+    return os.environ.get("ICLOUD_CALDAV_USER", ""), os.environ.get("ICLOUD_CALDAV_APP_PASSWORD", "")
+
+
+def _client(url: str = URL, user: str | None = None, pw: str | None = None):
     """iCloud puts each account on its own host (pNN-caldav.icloud.com), so calendar
     requests must use a client for that host, not the caldav.icloud.com entry point."""
     import caldav  # imported lazily so the app starts even if the package is missing
 
-    user = os.environ.get("ICLOUD_CALDAV_USER", "")
-    pw = os.environ.get("ICLOUD_CALDAV_APP_PASSWORD", "")
+    if user is None:
+        user, pw = _creds()
     if not user or not pw:
-        raise RuntimeError("iCloud not set up: run  sudo panel-cal secret icloud")
+        raise RuntimeError("iCloud not set up: sign in from Settings, or sudo panel-cal secret icloud")
     return caldav.DAVClient(url=url, username=user, password=pw, timeout=20)
 
 
 def configured() -> bool:
-    return bool(os.environ.get("ICLOUD_CALDAV_USER") and os.environ.get("ICLOUD_CALDAV_APP_PASSWORD"))
+    u, p = _creds()
+    return bool(u and p)
+
+
+def user() -> str:
+    return _creds()[0]
+
+
+def test_login(user: str, pw: str) -> int:
+    """Log in with these details; returns how many calendars the account has."""
+    with _client(URL, user, pw) as client:
+        return len(client.principal().calendars())
+
+
+def save_login(user: str, pw: str) -> None:
+    write_private(LOGIN_FILE, json.dumps({"user": user, "password": pw, "saved": int(time.time())}))
 
 
 def list_calendars() -> list[Calendar]:

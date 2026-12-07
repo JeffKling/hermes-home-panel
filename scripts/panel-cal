@@ -4,6 +4,7 @@
 #   sudo panel-cal secret google    save the Google OAuth client ID + secret
 #   sudo panel-cal auth google      sign in to Google through an SSH tunnel
 #   sudo panel-cal pick             choose which calendars the panel shows
+#   sudo panel-cal secret pin       set the admin PIN for the Settings book
 #   sudo panel-cal secret photos    save the Nextcloud photo share link + password
 #   sudo panel-cal photos           sync photos now
 #   sudo panel-cal status | show [days]
@@ -41,16 +42,29 @@ case "${1:-status}" in
       icloud)
         echo -e "${CYAN}iCloud: the Apple ID email that owns the calendars, and an app-specific password${RESET}"
         set_secret ICLOUD_CALDAV_USER "Apple ID email" no
-        set_secret ICLOUD_CALDAV_APP_PASSWORD "App-specific password (hidden)" yes ;;
+        set_secret ICLOUD_CALDAV_APP_PASSWORD "App-specific password (hidden)" yes
+        rm -f /var/lib/hermes-panel/auth/icloud.json   # a sign-in made in Settings would otherwise win
+        ;;
       google)
         echo -e "${CYAN}Google: OAuth client from Google Cloud console (Desktop app)${RESET}"
         set_secret GOOGLE_OAUTH_CLIENT_ID "Client ID" no
         set_secret GOOGLE_OAUTH_CLIENT_SECRET "Client secret (hidden)" yes ;;
+      pin)
+        local_pin() { read -rsp "$1" p; echo >&2; printf '%s' "$p"; }
+        p1=$(local_pin "New admin PIN for the Settings book (4-12 digits, hidden): ")
+        p2=$(local_pin "Same PIN again: ")
+        [[ "$p1" =~ ^[0-9]{4,12}$ ]] || { echo -e "${RED}PIN must be 4-12 digits${RESET}"; exit 1; }
+        [ "$p1" = "$p2" ] || { echo -e "${RED}PINs did not match${RESET}"; exit 1; }
+        hash=$(PIN="$p1" python3 -c 'import hashlib,os; s=os.urandom(16); print("pbkdf2_sha256:200000:"+s.hex()+":"+hashlib.pbkdf2_hmac("sha256",os.environ["PIN"].encode(),s,200000).hex())')
+        tmp=$(mktemp); grep -v "^PANEL_ADMIN_PIN=" "$SECRETS" > "$tmp" 2>/dev/null || true
+        printf 'PANEL_ADMIN_PIN=%s\n' "$hash" >> "$tmp"
+        install -m 640 -o root -g panel "$tmp" "$SECRETS"; rm -f "$tmp"
+        echo -e "${GREEN}OK: admin PIN set (only a salted hash is stored)${RESET}" ;;
       photos)
         echo -e "${CYAN}Photos: a read-only Nextcloud share link (https://.../s/XXXX) and its password${RESET}"
         set_secret PHOTOS_SHARE_URL "Share link" no
         set_secret PHOTOS_SHARE_PASSWORD "Share password (hidden)" yes ;;
-      *) echo "usage: sudo panel-cal secret icloud|google|photos"; exit 1 ;;
+      *) echo "usage: sudo panel-cal secret icloud|google|photos|pin"; exit 1 ;;
     esac
     systemctl restart hermes-panel ;;
   photos)   # sync now and show the result

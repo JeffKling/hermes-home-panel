@@ -55,7 +55,39 @@
     </div>
   </div>
 
+  <!-- Settings: PIN pad, then a book with contents on the left and the chosen section on the right -->
+  <div id="pin-view" hidden>
+    <div class="pin-card">
+      <div class="pin-title">Settings</div>
+      <div id="pin-msg" class="pin-msg"></div>
+      <div id="pin-dots" class="pin-dots"></div>
+      <div class="pin-pad">
+        <button data-pin="1">1</button><button data-pin="2">2</button><button data-pin="3">3</button>
+        <button data-pin="4">4</button><button data-pin="5">5</button><button data-pin="6">6</button>
+        <button data-pin="7">7</button><button data-pin="8">8</button><button data-pin="9">9</button>
+        <button data-pin="back">&larr;</button><button data-pin="0">0</button><button data-pin="ok" class="ok">Open</button>
+      </div>
+      <button id="pin-cancel" class="pin-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <div id="set-view" hidden>
+    <div class="book">
+      <header class="bk-head">
+        <div class="bk-range">Settings</div>
+        <button id="set-close" class="bk-btn bk-text">Close</button>
+      </header>
+      <div class="pages">
+        <div id="set-contents" class="page left"></div>
+        <div id="set-page" class="page right"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="osk" hidden></div>
+
   <script src="/app.js"></script>
+  <script src="/settings.js"></script>
   <script src="/calendar.js"></script>
   <script>boot();</script>
 </body>

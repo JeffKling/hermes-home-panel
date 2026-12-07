@@ -22,6 +22,7 @@ const TILES = [
   { key: "chores",   label: "Chores",   icon: "⭐", phase: 7 },
   { key: "smart_home", label: "Home",   icon: "💡", phase: 8 },
   { key: "homelab_status", label: "Lab", icon: "🖥️", phase: 8 },
+  { key: "settings", label: "Settings", icon: "🔑", always: true, open: () => Settings.open() },
 ];
 
 let cfg = { panel: { timezone: undefined, locale: "en-US" }, ambient: {}, modules: {} };
@@ -126,7 +127,7 @@ function nextPhoto() {
 function buildLauncher() {
   const nav = $("launcher");
   nav.innerHTML = "";
-  TILES.filter((t) => cfg.modules[t.key]).forEach((t) => {
+  TILES.filter((t) => t.always || cfg.modules[t.key]).forEach((t) => {
     const b = document.createElement("button");
     b.className = t.open ? "tile" : "tile soon";
     b.innerHTML = `<span class="t-icon">${t.icon}</span><span>${t.label}</span>`;
@@ -146,6 +147,8 @@ async function boot() {
   try { localStorage.setItem("panelTheme", cfg.ambient.theme || ""); } catch { /* no storage */ }
   buildLauncher();
   if (cfg.modules.calendar && typeof Cal !== "undefined") Cal.init();
+  if (typeof Settings !== "undefined") Settings.init();
+  if (cfg.ambient.photo_opacity != null) document.body.style.setProperty("--photo-opacity", cfg.ambient.photo_opacity);
   tickClock();
   setInterval(tickClock, 1000);
   setInterval(drift, 3 * 60 * 1000);

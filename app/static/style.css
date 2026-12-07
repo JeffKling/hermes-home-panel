@@ -29,7 +29,7 @@ html, body {
   opacity: 0;
   transition: opacity 2s ease;
 }
-.photo.show { opacity: 1; }
+.photo.show { opacity: var(--photo-opacity, 1); }
 .shade {
   position: fixed;
   inset: 0;
@@ -147,7 +147,7 @@ body.theme-parchment::after {
 
 /* Photos sit faintly behind the page, like a sepia plate seen through paper */
 body.theme-parchment .photo { filter: sepia(0.85) contrast(0.9) brightness(1.05); }
-body.theme-parchment .photo.show { opacity: 0.32; }
+body.theme-parchment .photo.show { opacity: var(--photo-opacity, 0.32); }
 body.theme-parchment .shade { background: rgba(239, 226, 196, 0.35); }
 
 body.theme-parchment #time {
@@ -355,3 +355,156 @@ body.theme-parchment .bk-name { font-style: italic; font-size: 2.5vh; font-varia
 body.theme-parchment .bk-day.today .bk-num,
 body.theme-parchment .bk-day.today .bk-name { color: #7a2a1f; }
 body.theme-parchment .bk-day .ev { font-size: 2.4vh; }
+
+/* ==== Settings book (Phase 4.5) ================================================ */
+#set-view, #pin-view {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.55); opacity: 0; transition: opacity 0.3s ease;
+}
+#set-view.open, #pin-view.open { opacity: 1; }
+#set-view[hidden], #pin-view[hidden], #osk[hidden] { display: none; }
+#set-view .book { transform: scale(0.97); transition: transform 0.3s ease; }
+#set-view.open .book { transform: none; }
+#set-view .pages { grid-template-columns: 0.72fr 1.28fr; }
+#set-view .page { overflow-y: auto; gap: 0; }
+
+.toc-title { margin: 0 0 2vh; font-weight: 400; font-size: 3vh; }
+.toc { list-style: none; margin: 0; padding: 0; }
+.toc li {
+  display: flex; align-items: baseline; gap: 1vh; padding: 1.5vh 0.5vh; font-size: 2.8vh;
+  border-radius: 0.6vh; touch-action: manipulation;
+}
+.toc li .dots { flex: 1; border-bottom: 2px dotted var(--muted); transform: translateY(-0.6vh); }
+.toc li .pg { font-size: 0.8em; color: var(--muted); }
+.toc li.on { color: var(--accent); }
+
+#set-page h2 { margin: 0 0 1.6vh; font-weight: 400; font-size: 4vh; }
+.set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 2vh;
+  padding: 1.3vh 0; border-bottom: 1px solid var(--tile-border); font-size: 2.5vh;
+}
+.set-label small { display: block; font-size: 0.72em; color: var(--muted); }
+.set-ctl { display: flex; align-items: center; gap: 1vh; }
+.val { color: var(--muted); }
+.hint { font-size: 2vh; color: var(--muted); font-style: italic; margin: 1.4vh 0; }
+.hint code { font-style: normal; font-size: 0.95em; }
+
+#set-view button, #pin-view button, #osk button {
+  font-family: inherit; color: inherit; touch-action: manipulation; cursor: pointer;
+}
+.seg { display: flex; border: 1px solid var(--tile-border); border-radius: 0.8vh; overflow: hidden; }
+.seg button { background: transparent; border: 0; padding: 1.2vh 2.2vh; font-size: 2.2vh; min-height: 6vh; }
+.seg button + button { border-left: 1px solid var(--tile-border); }
+.seg button.on { background: var(--tile); color: #fff; }
+.tog {
+  min-width: 13vh; min-height: 5.6vh; padding: 0 2vh; font-size: 2.1vh; border-radius: 3vh;
+  background: transparent; border: 1px solid var(--tile-border); color: var(--muted) !important;
+}
+.tog.on { background: var(--tile); color: #fff !important; }
+.step { display: flex; align-items: center; gap: 1.4vh; }
+.step button {
+  width: 6.4vh; height: 6.4vh; border-radius: 50%; font-size: 3.4vh; line-height: 1;
+  background: transparent; border: 1px solid var(--tile-border);
+}
+.step button:disabled { opacity: 0.3; }
+.step span { min-width: 15vh; text-align: center; font-size: 2.6vh; }
+.act {
+  min-height: 6vh; padding: 0 2.6vh; font-size: 2.2vh; border-radius: 0.8vh;
+  background: var(--tile); border: 1px solid var(--tile-border); color: #fff !important;
+}
+.set-actions { margin-top: 2vh; display: flex; gap: 1.4vh; }
+.search, .form { display: flex; flex-wrap: wrap; gap: 1.2vh; margin: 1.8vh 0 1vh; }
+.field {
+  flex: 1 1 40vh; min-height: 6vh; padding: 0 1.6vh; text-align: left; font-size: 2.3vh;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid var(--tile-border); border-radius: 0.6vh;
+  color: var(--muted) !important;
+}
+.form .field { flex-basis: 100%; }
+.results { display: flex; flex-direction: column; }
+.results button { text-align: left; padding: 1.4vh 1vh; font-size: 2.3vh; background: transparent; border: 0; border-bottom: 1px solid var(--tile-border); }
+
+.cal-list { margin-top: 1vh; }
+.cal-row { display: flex; align-items: center; gap: 1.6vh; padding: 0.8vh 0; border-bottom: 1px solid var(--tile-border); }
+.cal-row.off .cal-label { opacity: 0.5; }
+.swatch { width: 5.4vh; height: 5.4vh; border: 0; background: transparent; position: relative; flex: none; }
+.swatch::after {
+  content: ""; position: absolute; inset: 1.5vh; background: var(--ink);
+  transform: rotate(45deg); filter: brightness(1.6);
+}
+.cal-label { flex: 1; text-align: left; background: transparent; border: 0; font-size: 2.5vh; padding: 0.6vh 0; }
+.cal-label small { display: block; font-size: 0.68em; color: var(--muted); }
+
+/* PIN pad */
+.pin-card {
+  width: min(46vh, 90vw); padding: 3vh 3.4vh; border-radius: 1.4vh; text-align: center;
+  background: #18191c; border: 1px solid var(--tile-border); color: var(--fg);
+}
+.pin-title { font-size: 3.6vh; }
+.pin-msg { min-height: 3vh; margin: 0.8vh 0 1.6vh; font-size: 2vh; color: var(--muted); }
+.pin-dots { display: flex; justify-content: center; gap: 1.6vh; margin-bottom: 2.4vh; height: 2vh; }
+.pin-dots i { width: 1.8vh; height: 1.8vh; border-radius: 50%; border: 2px solid var(--fg); }
+.pin-dots i.on { background: var(--fg); }
+.pin-dots.shake { animation: shake 0.4s; }
+@keyframes shake { 25% { transform: translateX(-1.2vh); } 75% { transform: translateX(1.2vh); } }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4vh; }
+.pin-pad button {
+  height: 9vh; font-size: 4vh; border-radius: 1vh; background: var(--tile); border: 1px solid var(--tile-border);
+}
+.pin-pad button.ok { font-size: 2.4vh; }
+.pin-cancel { margin-top: 2vh; background: transparent; border: 0; font-size: 2.2vh; color: var(--muted) !important; }
+
+/* On-screen keyboard */
+#osk {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; padding: 1.4vh 2vh 2vh;
+  background: #1d1e22; border-top: 1px solid var(--tile-border); color: #f5f3ee;
+}
+.k-head { display: flex; align-items: baseline; gap: 2vh; margin-bottom: 1.2vh; font-size: 2.4vh; }
+.k-title { color: rgba(245, 243, 238, 0.6); }
+.k-text { flex: 1; padding: 0.8vh 1.4vh; border-bottom: 2px solid rgba(245, 243, 238, 0.5); font-size: 3vh; min-height: 4.6vh; }
+.caret { display: inline-block; width: 2px; height: 3vh; background: currentColor; vertical-align: middle; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.k-row { display: flex; justify-content: center; gap: 0.9vh; margin-top: 0.9vh; }
+.k-row button {
+  flex: 0 0 8.4vh; height: 7.6vh; font-size: 3vh; border-radius: 0.8vh;
+  background: #34363c; border: 1px solid #45474e;
+}
+.k-row button.wide { flex-basis: 13vh; font-size: 2.2vh; }
+.k-row button.space { flex-basis: 40vh; font-size: 2.2vh; }
+.k-row button.on, .k-row button.done { background: #7fc4b8; color: #111 !important; }
+
+/* Parchment: the Settings book matches the calendar book; PIN pad is a bookplate */
+body.theme-parchment #set-view, body.theme-parchment #pin-view { background: rgba(40, 22, 8, 0.5); }
+body.theme-parchment .toc-title { font-style: italic; font-variant: small-caps; color: var(--leather); }
+body.theme-parchment .toc li { font-style: italic; }
+body.theme-parchment .toc li .dots { border-bottom-color: rgba(154, 115, 48, 0.7); }
+body.theme-parchment .toc li.on { color: #7a2a1f; }
+body.theme-parchment .toc li .pg { font-variant: small-caps; }
+body.theme-parchment #set-page h2 { font-style: italic; color: var(--leather); border-bottom: 1px solid rgba(154, 115, 48, 0.6); padding-bottom: 0.6vh; }
+body.theme-parchment .set-row { border-bottom-color: rgba(154, 115, 48, 0.35); }
+body.theme-parchment .seg { border-color: rgba(90, 46, 27, 0.5); }
+body.theme-parchment .seg button { font-variant: small-caps; letter-spacing: 0.04em; }
+body.theme-parchment .seg button + button { border-left-color: rgba(90, 46, 27, 0.5); }
+body.theme-parchment .seg button.on, body.theme-parchment .tog.on, body.theme-parchment .act {
+  background: var(--leather); color: #f1d9a0 !important; border-color: #3a1d10;
+}
+body.theme-parchment .tog { border-color: rgba(90, 46, 27, 0.5); font-variant: small-caps; letter-spacing: 0.04em; }
+body.theme-parchment .act { font-variant: small-caps; letter-spacing: 0.05em; }
+body.theme-parchment .step button { border-color: rgba(90, 46, 27, 0.55); color: var(--leather) !important; }
+body.theme-parchment .step span { font-style: italic; font-variant-numeric: oldstyle-nums; }
+body.theme-parchment .field { background: rgba(255, 250, 235, 0.5); border-color: rgba(154, 115, 48, 0.6); font-style: italic; }
+body.theme-parchment .swatch::after { filter: none; }
+body.theme-parchment .cal-row, body.theme-parchment .results button { border-bottom-color: rgba(154, 115, 48, 0.35); }
+body.theme-parchment .pin-card {
+  background-color: var(--paper); color: var(--fg); border: 1px solid #b8914a;
+  box-shadow: 0 2vh 5vh rgba(30, 15, 5, 0.55), inset 0 0 0 0.8vh var(--paper), inset 0 0 0 0.95vh rgba(154, 115, 48, 0.7);
+}
+body.theme-parchment .pin-title { font-style: italic; font-variant: small-caps; color: var(--leather); }
+body.theme-parchment .pin-msg { font-style: italic; }
+body.theme-parchment .pin-dots i { border-color: var(--leather); }
+body.theme-parchment .pin-dots i.on { background: var(--leather); }
+body.theme-parchment .pin-pad button { background: var(--leather); color: #f1d9a0 !important; border-color: #3a1d10; font-variant-numeric: oldstyle-nums; }
+body.theme-parchment #osk { background: #3b2314; border-top: 2px solid #b8914a; color: #f1d9a0; }
+body.theme-parchment .k-row button { background: #5a2e1b; border-color: #2a140a; }
+body.theme-parchment .k-row button.on, body.theme-parchment .k-row button.done { background: #b8914a; color: #2a140a !important; }
+body.theme-parchment .k-title { color: rgba(241, 217, 160, 0.7); font-style: italic; }

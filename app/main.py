@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from zoneinfo import ZoneInfo
 
+from app import admin, settings
 from app.cal import service as calendar_service
 
 APP_DIR = Path(__file__).resolve().parent
@@ -37,12 +38,24 @@ BUILD = str(int(max(p.stat().st_mtime for p in (APP_DIR / "static").rglob("*") i
 
 
 def load_config() -> dict[str, Any]:
-    """Read the panel YAML fresh each call so edits apply without a restart."""
+    """Repo YAML (defaults) with Settings-book changes on top, read fresh each call."""
     try:
         with CONFIG_PATH.open(encoding="utf-8") as fh:
-            return yaml.safe_load(fh) or {}
+            base = yaml.safe_load(fh) or {}
     except FileNotFoundError:
-        return {}
+        base = {}
+    return settings.merge(base, settings.load_overrides())
+
+
+def settings_changed() -> None:
+    """Drop caches that depend on settings (location -> weather, calendars)."""
+    _weather_cache.update(at=0.0, data=None)
+    calendar_service.clear_cache()
+
+
+app.state.load_config = load_config
+app.state.settings_changed = settings_changed
+app.include_router(admin.router)
 
 
 def public_config(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -70,6 +83,7 @@ def public_config(cfg: dict[str, Any]) -> dict[str, Any]:
             "photo_interval_seconds": ambient.get("photo_interval_seconds", 30),
             "clock_24h": ambient.get("clock_24h", False),
             "theme": ambient.get("theme", ""),
+            "photo_opacity": ambient.get("photo_opacity", None),
             "temperature_unit": loc.get("temperature_unit", "fahrenheit"),
         },
     }
