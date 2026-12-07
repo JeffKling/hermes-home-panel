@@ -44,7 +44,7 @@ def list_calendars() -> list[Calendar]:
                 comps = ["VEVENT"]
             if "VEVENT" not in comps:
                 continue  # skip reminders-only lists
-            out.append(Calendar(provider="icloud", id=str(c.url), name=c.name or "iCloud"))
+            out.append(Calendar(provider="icloud", id=str(c.url), name=(c.name or "iCloud").strip()))
         return out
 
 
@@ -88,9 +88,16 @@ def events(cals: list[Calendar], start: datetime, end: datetime, tz: ZoneInfo) -
         with _client(host) as client:
             for cal in group:
                 remote = client.calendar(url=cal.id)
+                seen: set[tuple] = set()
                 for obj in remote.search(start=start, end=end, event=True, expand=True):
                     for comp in obj.icalendar_instance.walk("VEVENT"):
                         ev = vevent_to_event(comp, cal.key, tz)
-                        if ev:
+                        if not ev:
+                            continue
+                        # iCloud expands repeats on the server and caldav expands again,
+                        # so the same occurrence can arrive twice
+                        k = (ev.title, ev.start, ev.end, ev.all_day)
+                        if k not in seen:
+                            seen.add(k)
                             out.append(ev)
     return out

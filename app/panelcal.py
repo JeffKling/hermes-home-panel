@@ -50,7 +50,7 @@ def status() -> None:
     if not sel:
         print(f"{Y}none yet (sudo panel-cal pick){X}")
     for c in sel:
-        print(f"  [{'x' if c.show else ' '}] {c.provider:6} {c.label or c.name}")
+        print(f"  [{'x' if c.show else ' '}] {c.provider:6} {(c.label or c.name).strip()}")
 
 
 def auth_google() -> None:
@@ -123,7 +123,7 @@ def pick() -> None:
             continue
         old = current.get((c.provider, c.id))
         label = input(f"  Short label for '{c.name}' (Enter = {old.label if old and old.label else c.name}): ").strip()
-        c.label = label or (old.label if old else "") or c.name
+        c.label = (label or (old.label if old else "") or c.name).strip()
         c.ink = old.ink if old else spare.pop(0)
         picked.append(c)
     save_selection(picked)

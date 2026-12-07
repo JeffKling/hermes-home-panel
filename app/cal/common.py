@@ -29,7 +29,7 @@ class Calendar:
     show: bool = True
 
     def to_public(self) -> dict[str, Any]:
-        return {"key": self.key, "label": self.label or self.name, "ink": self.ink, "provider": self.provider}
+        return {"key": self.key, "label": (self.label or self.name).strip(), "ink": self.ink, "provider": self.provider}
 
     @property
     def key(self) -> str:

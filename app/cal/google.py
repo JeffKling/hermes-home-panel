@@ -127,7 +127,7 @@ def list_calendars() -> list[Calendar]:
     while True:
         data = _get("/users/me/calendarList", {"pageToken": page} if page else None)
         for c in data.get("items", []):
-            out.append(Calendar(provider="google", id=c["id"], name=c.get("summaryOverride") or c.get("summary", c["id"])))
+            out.append(Calendar(provider="google", id=c["id"], name=(c.get("summaryOverride") or c.get("summary", c["id"])).strip()))
         page = data.get("nextPageToken")
         if not page:
             return out
