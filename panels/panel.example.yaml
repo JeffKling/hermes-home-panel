@@ -6,6 +6,7 @@ panel:
   hostname: CHANGE-ME
   location: CHANGE-ME
   timezone: America/New_York
+  locale: en-US                 # date/time format on screen
   owner: CHANGE-ME              # who this panel serves
 
 location:

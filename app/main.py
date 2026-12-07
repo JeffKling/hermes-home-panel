@@ -47,6 +47,7 @@ def public_config(cfg: dict[str, Any]) -> dict[str, Any]:
             "id": panel.get("id"),
             "hostname": panel.get("hostname"),
             "timezone": panel.get("timezone", "America/New_York"),
+            "locale": panel.get("locale", "en-US"),
         },
         "location": {"name": loc.get("name", "")},
         "modules": cfg.get("modules", {}),

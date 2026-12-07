@@ -5,6 +5,7 @@ panel:
   hostname: TheScreen
   location: Jeff's home
   timezone: America/New_York
+  locale: en-US                 # date/time format on screen
   owner: Jeff
 
 location:

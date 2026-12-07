@@ -24,7 +24,8 @@ const TILES = [
   { key: "homelab_status", label: "Lab", icon: "🖥️", phase: 8 },
 ];
 
-let cfg = { panel: { timezone: undefined }, ambient: {}, modules: {} };
+let cfg = { panel: { timezone: undefined, locale: "en-US" }, ambient: {}, modules: {} };
+const LOC = () => cfg.panel.locale || "en-US";
 
 const $ = (id) => document.getElementById(id);
 
@@ -40,10 +41,10 @@ function toast(msg) {
 function tickClock() {
   const now = new Date();
   const tz = cfg.panel.timezone;
-  $("time").textContent = now.toLocaleTimeString([], {
+  $("time").textContent = now.toLocaleTimeString(LOC(), {
     hour: "numeric", minute: "2-digit", hour12: !cfg.ambient.clock_24h, timeZone: tz,
   }).replace(/\s?[AP]M$/i, "");
-  $("date").textContent = now.toLocaleDateString([], {
+  $("date").textContent = now.toLocaleDateString(LOC(), {
     weekday: "long", month: "long", day: "numeric", timeZone: tz,
   });
 }
@@ -75,7 +76,7 @@ async function loadWeather() {
     days.innerHTML = "";
     (d.time || []).slice(1, 4).forEach((iso, i) => {
       const idx = i + 1;
-      const name = new Date(iso + "T12:00:00").toLocaleDateString([], { weekday: "short" });
+      const name = new Date(iso + "T12:00:00").toLocaleDateString(LOC(), { weekday: "short" });
       const el = document.createElement("div");
       el.className = "day";
       const pop = d.precipitation_probability_max ? d.precipitation_probability_max[idx] : null;
