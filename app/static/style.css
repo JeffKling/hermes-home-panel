@@ -38,7 +38,7 @@ html, body {
 
 #ambient {
   position: relative;
-  height: calc(100% - 128px);
+  height: calc(100% - 11.85vh);
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -47,56 +47,56 @@ html, body {
 }
 
 #time {
-  font-size: clamp(64px, 14vw, 220px);
+  font-size: clamp(64px, 14vw, 20.37vh);
   font-weight: 200;
   line-height: 1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 #date {
-  font-size: clamp(20px, 2.6vw, 40px);
+  font-size: clamp(20px, 2.6vw, 3.70vh);
   color: var(--muted);
   margin-top: 1vh;
 }
 
 #weather { text-align: right; }
 .now { display: flex; align-items: center; gap: 1.2vw; justify-content: flex-end; }
-.w-icon { font-size: clamp(36px, 5vw, 80px); }
-.w-temp { font-size: clamp(48px, 7vw, 110px); font-weight: 200; }
-.w-detail { text-align: left; font-size: clamp(16px, 1.6vw, 26px); }
+.w-icon { font-size: clamp(36px, 5vw, 7.41vh); }
+.w-temp { font-size: clamp(48px, 7vw, 10.19vh); font-weight: 200; }
+.w-detail { text-align: left; font-size: clamp(16px, 1.6vw, 2.41vh); }
 .muted { color: var(--muted); }
 .days { display: flex; gap: 2vw; justify-content: flex-end; margin-top: 2vh; }
-.day { text-align: center; font-size: clamp(14px, 1.4vw, 22px); }
-.day .d-icon { font-size: clamp(22px, 2.4vw, 38px); display: block; margin: 4px 0; }
+.day { text-align: center; font-size: clamp(14px, 1.4vw, 2.04vh); }
+.day .d-icon { font-size: clamp(22px, 2.4vw, 3.52vh); display: block; margin: 4px 0; }
 
 #launcher {
   position: fixed;
   left: 0; right: 0; bottom: 0;
-  height: 128px;
+  height: 11.85vh;
   display: flex;
-  gap: 16px;
+  gap: 1.48vh;
   justify-content: center;
   align-items: center;
-  padding: 0 24px 16px;
+  padding: 0 2.22vh 1.48vh;
 }
 .tile {
-  width: 132px;
-  height: 96px;
-  border-radius: 18px;
+  width: 12.22vh;
+  height: 8.89vh;
+  border-radius: 1.67vh;
   background: var(--tile);
   border: 1px solid var(--tile-border);
   backdrop-filter: blur(8px);
   color: var(--fg);
   font: inherit;
-  font-size: 18px;
+  font-size: 1.67vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 0.56vh;
   touch-action: manipulation;
 }
-.tile .t-icon { font-size: 30px; }
+.tile .t-icon { font-size: 2.78vh; }
 .tile.soon { opacity: 0.55; }
 .tile:active { transform: scale(0.96); }
 
@@ -106,9 +106,9 @@ html, body {
   bottom: 150px;
   transform: translateX(-50%);
   background: rgba(0,0,0,0.75);
-  padding: 12px 22px;
-  border-radius: 12px;
-  font-size: 18px;
+  padding: 1.11vh 2.04vh;
+  border-radius: 1.11vh;
+  font-size: 1.67vh;
   opacity: 0;
   transition: opacity 0.3s;
   pointer-events: none;
@@ -158,7 +158,7 @@ body.theme-parchment #time {
 }
 body.theme-parchment #date {
   font-style: italic;
-  font-size: clamp(22px, 2.8vw, 44px);
+  font-size: clamp(22px, 2.8vw, 4.07vh);
   border-top: 2px solid var(--gilt);
   padding-top: 0.6vh;
   display: inline-block;
@@ -211,36 +211,36 @@ body.theme-parchment #launcher {
 }
 body.theme-parchment .tile {
   --spine: #5a2e1b;
-  width: 340px;
-  height: 58px;
+  width: 31.48vh;
+  height: 5.37vh;
   flex-direction: row;
-  gap: 14px;
-  padding: 0 34px;
-  border-radius: 4px 9px 9px 4px;
+  gap: 1.30vh;
+  padding: 0 3.15vh;
+  border-radius: 0.37vh 0.83vh 0.83vh 0.37vh;
   border: 1px solid rgba(20, 10, 4, 0.55);
-  font-size: 22px;
+  font-size: 2.04vh;
   color: #f1d9a0;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+  text-shadow: 0 0.09vh 0 rgba(0, 0, 0, 0.55);
   background:
     /* raised bands near each end */
-    linear-gradient(90deg, transparent 22px, rgba(241, 217, 160, 0.55) 22px, rgba(241, 217, 160, 0.55) 24px,
-                    transparent 24px, transparent 28px, rgba(241, 217, 160, 0.55) 28px, rgba(241, 217, 160, 0.55) 30px,
-                    transparent 30px, transparent calc(100% - 30px), rgba(241, 217, 160, 0.55) calc(100% - 30px),
-                    rgba(241, 217, 160, 0.55) calc(100% - 28px), transparent calc(100% - 28px), transparent calc(100% - 24px),
-                    rgba(241, 217, 160, 0.55) calc(100% - 24px), rgba(241, 217, 160, 0.55) calc(100% - 22px), transparent calc(100% - 22px)),
+    linear-gradient(90deg, transparent 2.04vh, rgba(241, 217, 160, 0.55) 2.04vh, rgba(241, 217, 160, 0.55) 2.22vh,
+                    transparent 2.22vh, transparent 2.59vh, rgba(241, 217, 160, 0.55) 2.59vh, rgba(241, 217, 160, 0.55) 2.78vh,
+                    transparent 2.78vh, transparent calc(100% - 2.78vh), rgba(241, 217, 160, 0.55) calc(100% - 2.78vh),
+                    rgba(241, 217, 160, 0.55) calc(100% - 2.59vh), transparent calc(100% - 2.59vh), transparent calc(100% - 2.22vh),
+                    rgba(241, 217, 160, 0.55) calc(100% - 2.22vh), rgba(241, 217, 160, 0.55) calc(100% - 2.04vh), transparent calc(100% - 2.04vh)),
     /* rounded spine shading, light on top */
     linear-gradient(180deg, rgba(255, 235, 200, 0.22), transparent 35%, transparent 65%, rgba(0, 0, 0, 0.38)),
     var(--spine);
-  box-shadow: 0 3px 4px -1px rgba(40, 20, 8, 0.5);
+  box-shadow: 0 0.28vh 0.37vh -0.09vh rgba(40, 20, 8, 0.5);
 }
-body.theme-parchment .tile .t-icon { font-size: 26px; }
+body.theme-parchment .tile .t-icon { font-size: 2.41vh; }
 body.theme-parchment .tile.soon { opacity: 1; }
-body.theme-parchment .tile:active { transform: translateX(10px); }  /* pull the book out a little */
+body.theme-parchment .tile:active { transform: translateX(0.93vh); }  /* pull the book out a little */
 
 /* Vary colour, length and offset so the pile looks hand-stacked */
-body.theme-parchment .tile:nth-child(5n+1) { --spine: #5a2e1b; width: 350px; transform: translateX(-6px); }
-body.theme-parchment .tile:nth-child(5n+2) { --spine: #2f4a34; width: 320px; transform: translateX(12px); }
-body.theme-parchment .tile:nth-child(5n+3) { --spine: #273a55; width: 336px; transform: translateX(-14px); }
-body.theme-parchment .tile:nth-child(5n+4) { --spine: #6b2026; width: 312px; transform: translateX(8px); }
-body.theme-parchment .tile:nth-child(5n+5) { --spine: #4a3b22; width: 328px; transform: translateX(-4px); }
-body.theme-parchment .tile:nth-child(n):active { transform: translateX(22px); }
+body.theme-parchment .tile:nth-child(5n+1) { --spine: #5a2e1b; width: 32.41vh; transform: translateX(-0.56vh); }
+body.theme-parchment .tile:nth-child(5n+2) { --spine: #2f4a34; width: 29.63vh; transform: translateX(1.11vh); }
+body.theme-parchment .tile:nth-child(5n+3) { --spine: #273a55; width: 31.11vh; transform: translateX(-1.30vh); }
+body.theme-parchment .tile:nth-child(5n+4) { --spine: #6b2026; width: 28.89vh; transform: translateX(0.74vh); }
+body.theme-parchment .tile:nth-child(5n+5) { --spine: #4a3b22; width: 30.37vh; transform: translateX(-0.37vh); }
+body.theme-parchment .tile:nth-child(n):active { transform: translateX(2.04vh); }
