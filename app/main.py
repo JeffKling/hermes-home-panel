@@ -1,0 +1,128 @@
+"""Hermes Home Panel - hub web app (Phase 1: ambient screen + launcher stub).
+
+Runs as the `panel` system user, bound to 127.0.0.1 only. No secrets are read
+or returned here in Phase 1.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+from pathlib import Path
+from typing import Any
+
+import httpx
+import yaml
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+APP_DIR = Path(__file__).resolve().parent
+CONFIG_PATH = Path(os.environ.get("PANEL_CONFIG", "/etc/hermes-panel/panel.yaml"))
+PHOTO_DIR = Path(os.environ.get("PANEL_PHOTOS", "/var/lib/hermes-panel/photos"))
+PHOTO_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+WEATHER_TTL = 15 * 60  # seconds between Open-Meteo calls
+
+app = FastAPI(title="Hermes Home Panel", docs_url=None, redoc_url=None)
+
+_weather_cache: dict[str, Any] = {"at": 0.0, "data": None}
+
+
+def load_config() -> dict[str, Any]:
+    """Read the panel YAML fresh each call so edits apply without a restart."""
+    try:
+        with CONFIG_PATH.open(encoding="utf-8") as fh:
+            return yaml.safe_load(fh) or {}
+    except FileNotFoundError:
+        return {}
+
+
+def public_config(cfg: dict[str, Any]) -> dict[str, Any]:
+    """Only the fields the browser needs. Never pass secrets or calendar sources."""
+    panel = cfg.get("panel", {})
+    loc = cfg.get("location", {})
+    ambient = cfg.get("ambient", {})
+    return {
+        "panel": {
+            "id": panel.get("id"),
+            "hostname": panel.get("hostname"),
+            "timezone": panel.get("timezone", "America/New_York"),
+        },
+        "location": {"name": loc.get("name", "")},
+        "modules": cfg.get("modules", {}),
+        "ambient": {
+            "photo_interval_seconds": ambient.get("photo_interval_seconds", 30),
+            "clock_24h": ambient.get("clock_24h", False),
+            "temperature_unit": loc.get("temperature_unit", "fahrenheit"),
+        },
+    }
+
+
+@app.get("/api/health")
+def health() -> dict[str, Any]:
+    return {"ok": True, "config_found": CONFIG_PATH.exists(), "time": int(time.time())}
+
+
+@app.get("/api/config")
+def get_config() -> dict[str, Any]:
+    return public_config(load_config())
+
+
+@app.get("/api/weather")
+async def get_weather() -> JSONResponse:
+    now = time.time()
+    if _weather_cache["data"] and now - _weather_cache["at"] < WEATHER_TTL:
+        return JSONResponse(_weather_cache["data"])
+
+    loc = load_config().get("location", {})
+    lat, lon = loc.get("latitude"), loc.get("longitude")
+    if lat is None or lon is None:
+        raise HTTPException(status_code=503, detail="location not configured")
+
+    unit = loc.get("temperature_unit", "fahrenheit")
+    params = {
+        "latitude": lat,
+        "longitude": lon,
+        "current": "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day",
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+        "forecast_days": 4,
+        "temperature_unit": unit,
+        "wind_speed_unit": "mph" if unit == "fahrenheit" else "kmh",
+        "timezone": load_config().get("panel", {}).get("timezone", "auto"),
+    }
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.get("https://api.open-meteo.com/v1/forecast", params=params)
+            resp.raise_for_status()
+            data = resp.json()
+    except (httpx.HTTPError, ValueError):
+        if _weather_cache["data"]:  # serve stale rather than blank
+            return JSONResponse({**_weather_cache["data"], "stale": True})
+        raise HTTPException(status_code=502, detail="weather unavailable")
+
+    _weather_cache.update(at=now, data=data)
+    return JSONResponse(data)
+
+
+@app.get("/api/photos")
+def list_photos() -> dict[str, list[str]]:
+    if not PHOTO_DIR.is_dir():
+        return {"photos": []}
+    names = sorted(
+        p.name for p in PHOTO_DIR.iterdir() if p.is_file() and p.suffix.lower() in PHOTO_EXTS
+    )
+    return {"photos": names}
+
+
+@app.get("/photos/{name}")
+def get_photo(name: str) -> FileResponse:
+    # Plain file names only - no paths, no traversal.
+    if "/" in name or "\\" in name or name.startswith("."):
+        raise HTTPException(status_code=400, detail="bad name")
+    path = PHOTO_DIR / name
+    if path.suffix.lower() not in PHOTO_EXTS or not path.is_file():
+        raise HTTPException(status_code=404, detail="not found")
+    return FileResponse(path, headers={"Cache-Control": "max-age=3600"})
+
+
+app.mount("/", StaticFiles(directory=APP_DIR / "static", html=True), name="static")

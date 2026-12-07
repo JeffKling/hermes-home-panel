@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Home Panel</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="photo-a" class="photo"></div>
+  <div id="photo-b" class="photo"></div>
+  <div class="shade"></div>
+
+  <main id="ambient">
+    <section id="clock-block">
+      <div id="time">--:--</div>
+      <div id="date"></div>
+    </section>
+
+    <section id="weather" hidden>
+      <div class="now">
+        <span id="w-icon" class="w-icon"></span>
+        <span id="w-temp" class="w-temp"></span>
+        <div class="w-detail">
+          <div id="w-desc"></div>
+          <div id="w-extra" class="muted"></div>
+        </div>
+      </div>
+      <div id="w-days" class="days"></div>
+    </section>
+  </main>
+
+  <nav id="launcher"></nav>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

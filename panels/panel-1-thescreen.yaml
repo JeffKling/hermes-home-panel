@@ -7,6 +7,16 @@ panel:
   timezone: America/New_York
   owner: Jeff
 
+location:
+  name: Aliquippa, PA
+  latitude: 40.6151
+  longitude: -80.2551
+  temperature_unit: fahrenheit
+
+ambient:
+  photo_interval_seconds: 30    # photos: /var/lib/hermes-panel/photos
+  clock_24h: false
+
 hardware:
   board: pi5-8gb
   display: CAPERAVE 15.6in FHD touch (HDMI video + USB touch)

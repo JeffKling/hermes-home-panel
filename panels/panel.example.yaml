@@ -8,8 +8,18 @@ panel:
   timezone: America/New_York
   owner: CHANGE-ME              # who this panel serves
 
+location:
+  name: CHANGE-ME               # shown on screen
+  latitude: 0.0                 # for weather (Open-Meteo, no key)
+  longitude: 0.0
+  temperature_unit: fahrenheit  # fahrenheit | celsius
+
+ambient:
+  photo_interval_seconds: 30    # photos: /var/lib/hermes-panel/photos
+  clock_24h: false
+
 hardware:
-  board: pi4-4gb                # pi5-8gb | pi4-4gb | pi4-8gb
+  board: pi4-4gb               # pi5-8gb | pi4-4gb | pi4-8gb
   display: CHANGE-ME
   mic: xvf3800-linear           # xvf3800-linear | wm8960-hat | usb-speakerphone
   storage: sd                   # sd | nvme | usb-ssd

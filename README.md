@@ -10,7 +10,8 @@ One repeatable image, one config file per panel. This repo holds the per-panel c
 |---|---|
 | `panels/` | One YAML file per panel (`panel-1-thescreen.yaml`, ...). Copy `panel.example.yaml` for a new panel. |
 | `secrets.example.env` | Names of every secret a panel needs. Real values live only on the device. |
-| `scripts/` | Setup and maintenance scripts for the Pi (Bash). |
+| `app/` | Hub web app (FastAPI + plain HTML/JS). Runs as `panel` on 127.0.0.1:8080. |
+| `scripts/` | Setup and maintenance scripts for the Pi (Bash). `install-panel.sh` (sudo), `install-kiosk.sh` (as screen). |
 | `docs/` | Design notes and runbooks. |
 
 ## Panels
