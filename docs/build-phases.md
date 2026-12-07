@@ -3,14 +3,29 @@
 | # | Phase | Status |
 |---|---|---|
 | 0 | Bench: OS, `hermes` user, Hermes + Claude key, Newt to Pangolin, this config repo | Done 2026-12-07 |
-| 1 | Shell: hub web app + Chromium kiosk, ambient screen, launcher stub (LAN HTTPS moved to phase 5) | In progress |
-| 2 | Calendars read-only: iCloud CalDAV, Google/M365 ICS, FullCalendar | |
+| 1 | Shell: hub web app + Chromium kiosk, ambient screen, launcher, parchment theme, boot splash, panel-only session (LAN HTTPS moved to phase 5) | Done 2026-12-07 (photos, overnight blanking open) |
+| 2 | Calendars read-only: iCloud CalDAV + Google API (one consent covers phase 4), agenda + book view; no M365 for now | In progress |
 | 3 | Voice: XVF3800 + speaker, openWakeWord, faster-whisper, Piper, Hermes round trip | |
-| 4 | Writes: Google Calendar/Tasks API, Microsoft Graph, voice event creation with confirm | |
+| 4 | Writes: Google Calendar/Tasks API, voice event creation with confirm | |
+| 4.5 | Settings book on the panel: everything configurable by touch (see below) | |
 | 5 | Clients: LAN HTTPS cert, iPad pairing, phone web app, per-person PINs | |
 | 6 | Hardening: NVMe + SD fallback boot, Nextcloud backups, updates with rollback, image, wall mount, trim Hermes toolsets | |
 | 7 | Panel 2: Pi 4 from same image, chores + rewards, sister's approvals, Pangolin | |
 | 8 | Optional: voice satellites, homelab board, smart-home controls | |
+
+## Settings on the panel (Jeff: "everything should be configurable on the panel")
+
+Goal: no SSH needed for day-to-day changes. A Settings book on the shelf, behind an admin PIN.
+
+- Config layers: repo `panels/*.yaml` = defaults; `/var/lib/hermes-panel/settings.json` = changes
+  made on the panel, which win and survive updates (install-panel.sh never touches it).
+- Sections: Appearance (theme, clock, photo timing), Calendars (connect accounts, pick, labels,
+  colours, agenda days), Modules (shelf books on/off), Location/weather, Screen (blanking hours,
+  brightness), Voice, Network/remote access status, About/update.
+- Sign-ins from the panel: iCloud app password via an on-screen keyboard; Google via a QR code
+  you scan with a phone (no SSH tunnel). `panel-cal` stays as the SSH fallback.
+- Secrets still never reach the browser: the page posts them once to the local service, which
+  writes secrets.env / auth tokens; nothing reads them back.
 
 ## Phase 0 log (panel 1, TheScreen)
 
