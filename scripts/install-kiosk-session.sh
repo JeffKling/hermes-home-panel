@@ -36,12 +36,16 @@ if [ "$1" = "--remove" ]; then
 fi
 
 # Session files
-install -d -m 755 /etc/hermes-panel/labwc
-install -m 644 "$REPO/boot/labwc/autostart"       /etc/hermes-panel/labwc/autostart
+# Must be readable by screen: /etc/hermes-panel is root:panel 750 (holds secrets), so the
+# session config lives in its own world-readable folder.
+install -d -m 755 /etc/hermes-kiosk /etc/hermes-kiosk/labwc
+rm -rf /etc/hermes-panel/labwc   # old location from the first version
+install -m 644 "$REPO/boot/labwc/autostart"       /etc/hermes-kiosk/labwc/autostart
 install -m 644 "$REPO/boot/hermes-kiosk.desktop"  /usr/share/wayland-sessions/$SESSION.desktop
-echo -e "${GREEN}OK: session '$SESSION' installed (config /etc/hermes-panel/labwc)${RESET}"
+echo -e "${GREEN}OK: session '$SESSION' installed (config /etc/hermes-kiosk/labwc)${RESET}"
 
 command -v swaybg >/dev/null || echo -e "${YELLOW}WARNING: swaybg missing - run install-boot-splash.sh${RESET}"
+sudo -u screen test -r /etc/hermes-kiosk/labwc/autostart || echo -e "${RED}ERROR: screen cannot read the session config${RESET}"
 [ -x /home/screen/.local/bin/panel-kiosk ] || echo -e "${YELLOW}WARNING: panel-kiosk missing - run install-kiosk.sh as screen${RESET}"
 
 # Remember the desktop session once, then switch autologin to the kiosk

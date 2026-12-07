@@ -1,4 +1,4 @@
-# Hermes kiosk session: started as labwc -C /etc/hermes-panel/labwc
+# Hermes kiosk session: started as labwc -C /etc/hermes-kiosk/labwc
 # No desktop, taskbar or file manager - just the parchment backdrop and the panel.
 swaybg -c '#efe2c4' -i /opt/hermes-panel/app/static/boot/logo.png -m center &
 "$HOME/.local/bin/panel-kiosk" &
