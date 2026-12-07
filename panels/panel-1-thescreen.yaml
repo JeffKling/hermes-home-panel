@@ -19,6 +19,11 @@ ambient:
   clock_24h: false
   theme: parchment              # parchment | (blank = default dark)
 
+screen:
+  blank_start: "00:00"          # screen off overnight (24h clock, panel time zone)
+  blank_end: "06:00"            # back on
+  wake_minutes: 2               # a touch at night wakes it this long
+
 hardware:
   board: pi5-8gb
   display: CAPERAVE 15.6in FHD touch (HDMI video + USB touch)

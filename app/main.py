@@ -59,6 +59,11 @@ def public_config(cfg: dict[str, Any]) -> dict[str, Any]:
         },
         "location": {"name": loc.get("name", "")},
         "modules": cfg.get("modules", {}),
+        "screen": {
+            "blank_start": str(cfg.get("screen", {}).get("blank_start", "")),
+            "blank_end": str(cfg.get("screen", {}).get("blank_end", "")),
+            "wake_minutes": cfg.get("screen", {}).get("wake_minutes", 2),
+        },
         "calendar": {"agenda_days": cfg.get("calendars", {}).get("agenda_days", 4)
                      if isinstance(cfg.get("calendars"), dict) else 4},
         "ambient": {

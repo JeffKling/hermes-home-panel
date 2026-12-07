@@ -20,6 +20,11 @@ ambient:
   clock_24h: false
   theme: ""                     # parchment | (blank = default dark)
 
+screen:
+  blank_start: "00:00"          # screen off overnight (24h clock, panel time zone)
+  blank_end: "06:00"            # back on
+  wake_minutes: 2               # a touch at night wakes it this long
+
 hardware:
   board: pi4-4gb               # pi5-8gb | pi4-4gb | pi4-8gb
   display: CHANGE-ME

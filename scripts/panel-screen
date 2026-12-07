@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# panel-screen - overnight blanking for the kiosk session. Started by the labwc autostart, runs as screen.
+#   - At blank_start the screen powers off (DPMS via wlopm); at blank_end it comes back on.
+#   - At night a touch wakes it; after wake_minutes without a touch it goes dark again.
+# Hours come from the panel's /api/config (screen.blank_start / blank_end, 24h, panel time zone),
+# so changing them in panel.yaml (later: the Settings book) needs no restart.
+# Manual test from SSH:  WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/$(id -u) wlopm --off '*'
+
+API=http://127.0.0.1:8080/api/config
+
+hours() {  # prints "start end wake" as minutes-since-midnight, minutes-since-midnight, seconds
+  curl -fs --max-time 5 "$API" | python3 -c '
+import json, sys
+s = json.load(sys.stdin).get("screen", {})
+def m(v):
+    try:
+        h, mm = str(v).split(":"); return int(h) * 60 + int(mm)
+    except ValueError:
+        return -1
+print(m(s.get("blank_start", "")), m(s.get("blank_end", "")), max(30, int(float(s.get("wake_minutes", 2)) * 60)))
+' 2>/dev/null || echo "-1 -1 120"
+}
+
+is_night() {  # $1 start, $2 end (minutes); window may cross midnight
+  local start=$1 end=$2 now
+  [ "$start" -ge 0 ] && [ "$end" -ge 0 ] && [ "$start" -ne "$end" ] || return 1
+  now=$(( 10#$(date +%H) * 60 + 10#$(date +%M) ))
+  if [ "$start" -lt "$end" ]; then [ "$now" -ge "$start" ] && [ "$now" -lt "$end" ]
+  else [ "$now" -ge "$start" ] || [ "$now" -lt "$end" ]; fi
+}
+
+if [ "${1:-}" = "idle" ]; then          # called by swayidle after wake_minutes without input
+  read -r S E _ < <(hours)
+  is_night "$S" "$E" && wlopm --off '*'
+  exit 0
+fi
+
+command -v swayidle >/dev/null && command -v wlopm >/dev/null || { echo "panel-screen: swayidle/wlopm missing"; exit 0; }
+
+read -r S E WAKE < <(hours)
+swayidle -w timeout "$WAKE" "$0 idle" resume "wlopm --on '*'" &
+
+state=""
+while sleep 30; do
+  read -r S E _ < <(hours)
+  if is_night "$S" "$E"; then new=night; else new=day; fi
+  if [ "$new" != "$state" ]; then
+    [ -n "$state" ] || { state=$new; continue; }   # don't switch off just because we started at night
+    if [ "$new" = night ]; then wlopm --off '*'; else wlopm --on '*'; fi
+    state=$new
+  fi
+done

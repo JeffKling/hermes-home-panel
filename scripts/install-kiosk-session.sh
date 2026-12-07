@@ -35,6 +35,10 @@ if [ "$1" = "--remove" ]; then
   exit 0
 fi
 
+# Screen power tools used by panel-screen (overnight blanking, wake on touch)
+apt-get install -y -q swayidle wlopm >/dev/null && echo -e "${GREEN}OK: swayidle + wlopm present${RESET}" \
+  || echo -e "${YELLOW}WARNING: could not install swayidle/wlopm - no overnight blanking${RESET}"
+
 # Session files
 # Must be readable by screen: /etc/hermes-panel is root:panel 750 (holds secrets), so the
 # session config lives in its own world-readable folder.
