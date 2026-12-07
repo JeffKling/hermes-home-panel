@@ -201,3 +201,46 @@ body.theme-parchment #toast {
 body.theme-parchment .tile.soon { opacity: 0.88; }
 body.theme-parchment .w-icon,
 body.theme-parchment .d-icon { filter: sepia(1) saturate(1.4) brightness(0.62) contrast(1.3); }
+
+/* Launcher as a pile of books lying flat: each tile is a horizontal spine */
+body.theme-parchment #launcher {
+  height: auto;
+  flex-direction: column-reverse;   /* first module sits at the bottom of the pile */
+  gap: 0;
+  padding: 0 0 3vh;
+}
+body.theme-parchment .tile {
+  --spine: #5a2e1b;
+  width: 340px;
+  height: 58px;
+  flex-direction: row;
+  gap: 14px;
+  padding: 0 34px;
+  border-radius: 4px 9px 9px 4px;
+  border: 1px solid rgba(20, 10, 4, 0.55);
+  font-size: 22px;
+  color: #f1d9a0;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+  background:
+    /* raised bands near each end */
+    linear-gradient(90deg, transparent 22px, rgba(241, 217, 160, 0.55) 22px, rgba(241, 217, 160, 0.55) 24px,
+                    transparent 24px, transparent 28px, rgba(241, 217, 160, 0.55) 28px, rgba(241, 217, 160, 0.55) 30px,
+                    transparent 30px, transparent calc(100% - 30px), rgba(241, 217, 160, 0.55) calc(100% - 30px),
+                    rgba(241, 217, 160, 0.55) calc(100% - 28px), transparent calc(100% - 28px), transparent calc(100% - 24px),
+                    rgba(241, 217, 160, 0.55) calc(100% - 24px), rgba(241, 217, 160, 0.55) calc(100% - 22px), transparent calc(100% - 22px)),
+    /* rounded spine shading, light on top */
+    linear-gradient(180deg, rgba(255, 235, 200, 0.22), transparent 35%, transparent 65%, rgba(0, 0, 0, 0.38)),
+    var(--spine);
+  box-shadow: 0 3px 4px -1px rgba(40, 20, 8, 0.5);
+}
+body.theme-parchment .tile .t-icon { font-size: 26px; }
+body.theme-parchment .tile.soon { opacity: 1; }
+body.theme-parchment .tile:active { transform: translateX(10px); }  /* pull the book out a little */
+
+/* Vary colour, length and offset so the pile looks hand-stacked */
+body.theme-parchment .tile:nth-child(5n+1) { --spine: #5a2e1b; width: 350px; transform: translateX(-6px); }
+body.theme-parchment .tile:nth-child(5n+2) { --spine: #2f4a34; width: 320px; transform: translateX(12px); }
+body.theme-parchment .tile:nth-child(5n+3) { --spine: #273a55; width: 336px; transform: translateX(-14px); }
+body.theme-parchment .tile:nth-child(5n+4) { --spine: #6b2026; width: 312px; transform: translateX(8px); }
+body.theme-parchment .tile:nth-child(5n+5) { --spine: #4a3b22; width: 328px; transform: translateX(-4px); }
+body.theme-parchment .tile:nth-child(n):active { transform: translateX(22px); }
