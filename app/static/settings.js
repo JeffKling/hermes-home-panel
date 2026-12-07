@@ -9,7 +9,7 @@ const Settings = (() => {
 
   const SECTIONS = [
     ["appearance", "Appearance"], ["calendars", "Calendars"], ["shelf", "The Shelf"],
-    ["screen", "Screen & Night"], ["location", "Place & Weather"], ["accounts", "Accounts"], ["about", "About"],
+    ["screen", "Screen & Night"], ["location", "Place & Weather"], ["accounts", "Accounts"], ["updates", "Updates"], ["about", "About"],
   ];
   const SHELF = [
     ["modules.calendar", "Calendar", ""], ["modules.lists", "Lists", "arrives in phase 4"],
@@ -112,7 +112,7 @@ const Settings = (() => {
   function render() {
     $("set-contents").innerHTML = `<h3 class="toc-title">Contents</h3><ol class="toc">` +
       SECTIONS.map(([k, name], i) => `<li class="${k === section ? "on" : ""}" data-sec="${k}">` +
-        `<span>${name}</span><span class="dots"></span><span class="pg">${["i", "ii", "iii", "iv", "v", "vi", "vii"][i]}</span></li>`).join("") +
+        `<span>${name}</span><span class="dots"></span><span class="pg">${["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"][i]}</span></li>`).join("") +
       `</ol>`;
     $("set-page").innerHTML = `<h2>${SECTIONS.find((s) => s[0] === section)[1]}</h2>` + PAGES[section]();
   }
@@ -204,6 +204,18 @@ const Settings = (() => {
         `<p class="hint">To sign Google in again: over SSH, <code>sudo panel-cal auth google</code>.</p>`;
     },
 
+    updates: () =>
+        row("Automatic updates", `<button class="tog ${values["updates.auto"] ? "on" : ""}" data-toggle="updates.auto">${values["updates.auto"] ? "On" : "Off"}</button>`,
+          "pulls new versions from GitHub; rolls back if one fails") +
+        (values["updates.auto"]
+          ? row("Check", seg("updates.every", [["15m", "Every 15 min"], ["1h", "Hourly"], ["daily", "Daily"]])) +
+            (values["updates.every"] === "daily"
+              ? row("Daily at", stepper("updates.at", fmtHM(values["updates.at"]), addMin(values["updates.at"], -15), addMin(values["updates.at"], 15)))
+              : "")
+          : "") +
+        row("Last check", `<span class="val">${esc(updateLine(about.update || {}))}</span>`) +
+        `<div class="set-actions">${button("update-now", "Check for updates now")}</div>`,
+
     about: () => {
       const sync = about.photo_sync ? new Date(about.photo_sync * 1000).toLocaleString(cfg.panel.locale || "en-US", { timeZone: cfg.panel.timezone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "never";
       return row("Panel", `<span class="val">${esc(about.hostname)} &middot; ${esc(about.ip)}</span>`) +
@@ -211,8 +223,17 @@ const Settings = (() => {
         row("Running for", `<span class="val">${about.uptime_hours} hours</span>`) +
         row("Free space", `<span class="val">${about.disk_free_gb} GB</span>`) +
         row("Photos", `<span class="val">${about.photos} from Nextcloud &middot; last sync ${esc(sync)}</span>`);
+
     },
   };
+
+  function updateLine(u) {
+    if (u.pending) return "checking…";
+    if (!u.checked) return "not yet";
+    const when = new Date(u.checked * 1000).toLocaleString(cfg.panel.locale || "en-US", { timeZone: cfg.panel.timezone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    const what = { current: "up to date", updated: "updated", "rolled-back": "rolled back", error: "problem" }[u.result] || u.result;
+    return `${when}: ${what}${u.message && u.result !== "current" ? " (" + u.message + ")" : ""}`;
+  }
 
   // ---- Place search / iCloud form state -------------------------------------------------
   let placeQuery = "", placeResults = [], icUser = "", icPass = "";
@@ -273,6 +294,14 @@ const Settings = (() => {
         } catch (err) { toast(err.message); }
         return render();
       case "reload": dirty = true; return close();
+      case "update-now":
+        try {
+          await api("update-now", { body: {} });
+          about.update = { ...(about.update || {}), pending: true };
+          toast("Checking GitHub… the panel reloads if there is an update");
+          setTimeout(async () => { try { about = (await api("settings")).about; render(); } catch { /* closed */ } }, 20000);
+        } catch (err) { toast(err.message); }
+        return render();
     }
   }
 

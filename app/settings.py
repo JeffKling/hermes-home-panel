@@ -93,6 +93,9 @@ FIELDS: dict[str, Callable[[Any], Any]] = {
     "location.longitude": _float(-180, 180),
     "location.temperature_unit": _choice("fahrenheit", "celsius"),
     "panel.timezone": _tz,
+    "updates.auto": _bool,
+    "updates.every": _choice("15m", "1h", "daily"),
+    "updates.at": _hhmm,
 }
 
 
@@ -167,6 +170,7 @@ def editable_values(cfg: dict[str, Any]) -> dict[str, Any]:
         "ambient.theme": "", "ambient.clock_24h": False, "ambient.photo_interval_seconds": 30,
         "ambient.photo_opacity": 0.32, "calendars.agenda_days": 4, "screen.blank_start": "",
         "screen.blank_end": "", "screen.wake_minutes": 2, "location.temperature_unit": "fahrenheit",
-        "panel.timezone": "America/New_York",
+        "panel.timezone": "America/New_York", "updates.auto": False, "updates.every": "daily",
+        "updates.at": "03:15",
     }
     return {k: _get(cfg, k, defaults.get(k, False if k.startswith("modules.") else "")) for k in FIELDS}

@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# panel-update - pull the config repo and reinstall the panel app, with automatic rollback.
+# Runs as root from hermes-panel-update.timer (every 5 min; does nothing unless an update is due)
+# and from hermes-panel-update.path when the Settings book asks for "Check now".
+#   sudo /opt/hermes-panel/bin/panel-update --now      check and update immediately
+# Schedule comes from the panel (Settings -> About): updates.auto, updates.every (15m|1h|daily), updates.at.
+# Only the web app is reinstalled (install-panel.sh). Kiosk/boot scripts still need a manual run.
+# Status for the Settings book: /var/lib/hermes-panel/update-status.json. Log: journalctl -u hermes-panel-update
+
+main() {
+  local REPO=${PANEL_REPO:-/home/hermes/hermes-home-panel}
+  local STATE=${PANEL_STATE:-/var/lib/hermes-panel}
+  local REQUEST=$STATE/update-request
+  local STATUS=$STATE/update-status.json
+  local LAST=$STATE/update-last-check
+  local force=no now cfg auto every at last today
+
+  [ "$(id -u)" -eq 0 ] || { echo "run as root"; return 1; }
+  [ "${1:-}" = "--now" ] && force=yes
+  [ -e "$REQUEST" ] && { force=yes; rm -f "$REQUEST"; }
+
+  now=$(date +%s)
+  if [ "$force" = no ]; then
+    cfg=$(curl -fs --max-time 5 ${PANEL_URL:-http://127.0.0.1:8080}/api/config) || { echo "panel not answering; skipping scheduled check"; return 0; }
+    read -r auto every at < <(printf '%s' "$cfg" | python3 -c '
+import json, sys
+u = json.load(sys.stdin).get("updates", {})
+print("yes" if u.get("auto") else "no", u.get("every", "daily"), u.get("at", "03:15"))')
+    [ "$auto" = yes ] || return 0
+    last=$(cat "$LAST" 2>/dev/null || echo 0)
+    case "$every" in
+      15m) [ $((now - last)) -ge 870 ] || return 0 ;;
+      1h)  [ $((now - last)) -ge 3570 ] || return 0 ;;
+      *)   today=$(date +%F)
+           [ "$(date +%H:%M)" \> "$at" ] || [ "$(date +%H:%M)" = "$at" ] || return 0
+           [ "$(date -d "@$last" +%F)" != "$today" ] || return 0 ;;
+    esac
+  fi
+  echo "$now" > "$LAST"
+
+  git_h() { sudo -u "${PANEL_GIT_USER:-hermes}" -H git -C "$REPO" "$@"; }
+  status() {  # result, message
+    printf '{"checked": %s, "result": "%s", "message": "%s", "version": "%s"}\n' \
+      "$(date +%s)" "$1" "$2" "$(git_h log -1 --format='%h %cd' --date=format:'%Y-%m-%d %H:%M' 2>/dev/null)" > "$STATUS.tmp"
+    chmod 644 "$STATUS.tmp"; mv "$STATUS.tmp" "$STATUS"
+    echo "update: $1 - $2"
+  }
+
+  if ! git_h fetch -q origin main 2>/tmp/panel-update-fetch.err; then
+    status "error" "could not reach GitHub: $(head -c 120 /tmp/panel-update-fetch.err | tr '\n"' '  ')"
+    return 1
+  fi
+  local old new
+  old=$(git_h rev-parse HEAD); new=$(git_h rev-parse origin/main)
+  if [ "$old" = "$new" ]; then status "current" "already up to date"; return 0; fi
+  if [ "$new" = "$(cat "$STATE/update-bad" 2>/dev/null)" ] && [ "$force" = no ]; then
+    status "rolled-back" "skipping ${new:0:7}, which failed before; waiting for a newer fix"; return 0
+  fi
+
+  echo "updating ${old:0:7} -> ${new:0:7}"
+  if ! git_h merge -q --ff-only origin/main; then
+    status "error" "local copy has changes; not updating"; return 1
+  fi
+
+  healthy() {
+    for _ in $(seq 1 30); do curl -fs --max-time 3 ${PANEL_URL:-http://127.0.0.1:8080}/api/health >/dev/null && return 0; sleep 2; done
+    return 1
+  }
+
+  if bash "${PANEL_INSTALL:-$REPO/scripts/install-panel.sh}" >/var/log/hermes-panel-install.log 2>&1 && healthy; then
+    rm -f "$STATE/update-bad"
+    status "updated" "$(git_h log -1 --format=%s | head -c 100 | tr '"' "'")"
+    return 0
+  fi
+
+  echo "new version failed; rolling back to ${old:0:7}"
+  echo "$new" > "$STATE/update-bad"
+  git_h reset -q --hard "$old"
+  if bash "${PANEL_INSTALL:-$REPO/scripts/install-panel.sh}" >>/var/log/hermes-panel-install.log 2>&1 && healthy; then
+    status "rolled-back" "update ${new:0:7} failed its health check; back on ${old:0:7}"
+  else
+    status "error" "update and rollback both failed; see /var/log/hermes-panel-install.log"
+  fi
+  return 1
+}
+
+main "$@"   # everything is inside main so reinstalling this file mid-run is safe
+exit $?

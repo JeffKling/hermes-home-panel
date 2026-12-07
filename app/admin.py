@@ -227,9 +227,22 @@ def _about(request: Request) -> dict[str, Any]:
         photo_sync = int(manifest.stat().st_mtime)
     except (FileNotFoundError, ValueError):
         photo_count, photo_sync = 0, 0
+    try:
+        update = json.loads((st.STATE_DIR / "update-status.json").read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        update = {}
+    update["pending"] = (st.STATE_DIR / "update-request").exists()
     disk = shutil.disk_usage("/")
     return {
         "hostname": socket.gethostname(), "ip": ip, "version": version,
         "uptime_hours": round(up / 3600, 1), "disk_free_gb": round(disk.free / 1e9, 1),
-        "photos": photo_count, "photo_sync": photo_sync,
+        "photos": photo_count, "photo_sync": photo_sync, "update": update,
     }
+
+
+@router.post("/update-now")
+def update_now(x_admin_token: str | None = Header(default=None)) -> dict[str, bool]:
+    """Ask the root updater (hermes-panel-update.path) to check right away."""
+    require(x_admin_token)
+    (st.STATE_DIR / "update-request").write_text(str(int(time.time())), encoding="utf-8")
+    return {"ok": True}

@@ -25,6 +25,11 @@ screen:
   blank_end: "06:00"            # back on
   wake_minutes: 2               # a touch at night wakes it this long
 
+updates:
+  auto: false                   # turn on in Settings -> About
+  every: daily                  # 15m | 1h | daily
+  at: "03:15"                   # for daily
+
 hardware:
   board: pi4-4gb               # pi5-8gb | pi4-4gb | pi4-8gb
   display: CHANGE-ME

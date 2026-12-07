@@ -24,6 +24,11 @@ screen:
   blank_end: "06:00"            # back on
   wake_minutes: 2               # a touch at night wakes it this long
 
+updates:
+  auto: false                   # turn on in Settings -> About
+  every: daily                  # 15m | 1h | daily
+  at: "03:15"                   # for daily
+
 hardware:
   board: pi5-8gb
   display: CAPERAVE 15.6in FHD touch (HDMI video + USB touch)

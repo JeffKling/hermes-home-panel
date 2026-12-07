@@ -511,3 +511,6 @@ body.theme-parchment .k-title { color: rgba(241, 217, 160, 0.7); font-style: ita
 
 .set-foot { display: flex; justify-content: flex-end; margin-top: 1.2vh; }
 body.theme-parchment .set-foot .act { background: transparent; border: 1px solid rgba(241, 217, 160, 0.45); }
+
+#set-page h3.sub { margin: 3vh 0 0.4vh; font-weight: 400; font-size: 2.8vh; }
+body.theme-parchment #set-page h3.sub { font-style: italic; font-variant: small-caps; color: var(--leather); }

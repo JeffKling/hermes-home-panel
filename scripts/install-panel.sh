@@ -51,6 +51,7 @@ chown -R root:root "$APP_ROOT/app"; chmod -R go-w "$APP_ROOT/app"
 install -d -m 755 "$APP_ROOT/bin"
 install -m 755 "$REPO_DIR/scripts/install-kiosk.sh" "$APP_ROOT/bin/install-kiosk.sh"   # screen can't read /home/hermes
 install -m 755 "$REPO_DIR/scripts/panel-screen" "$APP_ROOT/bin/panel-screen"                # overnight blanking (kiosk session)
+install -m 755 "$REPO_DIR/scripts/panel-update" "$APP_ROOT/bin/panel-update"                # scheduled updates + rollback
 install -m 755 "$REPO_DIR/scripts/panel-cal" /usr/local/bin/panel-cal                # calendar setup (sudo panel-cal)
 echo -e "${GREEN}OK: app synced to ${APP_ROOT}/app, kiosk installer at ${APP_ROOT}/bin${RESET}"
 
@@ -140,8 +141,43 @@ RandomizedDelaySec=5min
 WantedBy=timers.target
 UNIT
 
+# --- Updates: root checks every 5 min whether one is due (schedule set in Settings) -------
+cat > /etc/systemd/system/hermes-panel-update.service <<'UNIT'
+[Unit]
+Description=Hermes Home Panel - pull repo, reinstall, roll back on failure
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/hermes-panel/bin/panel-update
+TimeoutStartSec=15min
+UNIT
+cat > /etc/systemd/system/hermes-panel-update.timer <<'UNIT'
+[Unit]
+Description=Check whether a panel update is due
+
+[Timer]
+OnBootSec=5min
+OnCalendar=*:0/5
+
+[Install]
+WantedBy=timers.target
+UNIT
+cat > /etc/systemd/system/hermes-panel-update.path <<'UNIT'
+[Unit]
+Description=Run a panel update when Settings asks for one
+
+[Path]
+PathExists=/var/lib/hermes-panel/update-request
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
 systemctl daemon-reload
 systemctl enable hermes-panel >/dev/null 2>&1
+systemctl enable --now hermes-panel-update.timer hermes-panel-update.path >/dev/null 2>&1 && echo -e "${GREEN}OK: update timer + Check-now trigger on${RESET}"
 systemctl enable --now hermes-panel-photos.timer >/dev/null 2>&1 && echo -e "${GREEN}OK: hourly photo sync timer on${RESET}"
 systemctl restart hermes-panel && echo -e "${GREEN}OK: hermes-panel (re)started${RESET}"
 
