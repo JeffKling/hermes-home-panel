@@ -54,6 +54,7 @@ def public_config(cfg: dict[str, Any]) -> dict[str, Any]:
         "ambient": {
             "photo_interval_seconds": ambient.get("photo_interval_seconds", 30),
             "clock_24h": ambient.get("clock_24h", False),
+            "theme": ambient.get("theme", ""),
             "temperature_unit": loc.get("temperature_unit", "fahrenheit"),
         },
     }

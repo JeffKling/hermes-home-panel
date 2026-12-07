@@ -138,6 +138,7 @@ async function boot() {
     if (r.ok) cfg = await r.json();
   } catch { /* run with defaults */ }
 
+  if (cfg.ambient.theme) document.body.classList.add(`theme-${cfg.ambient.theme}`);
   buildLauncher();
   tickClock();
   setInterval(tickClock, 1000);

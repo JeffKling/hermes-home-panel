@@ -17,6 +17,7 @@ location:
 ambient:
   photo_interval_seconds: 30    # photos: /var/lib/hermes-panel/photos
   clock_24h: false
+  theme: parchment              # parchment | (blank = default dark)
 
 hardware:
   board: pi5-8gb

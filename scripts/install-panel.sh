@@ -31,8 +31,8 @@ echo -e "${CYAN}repo   : ${REPO_DIR} ($(git -c safe.directory="$REPO_DIR" -C "$R
 echo -e "${CYAN}config : ${PANEL_YAML}${RESET}"
 
 # --- Packages ------------------------------------------------------------------
-apt-get install -y -qq python3-venv rsync curl fonts-noto-color-emoji >/dev/null \
-  && echo -e "${GREEN}OK: python3-venv, rsync, curl, color emoji font present${RESET}" \
+apt-get install -y -qq python3-venv rsync curl fonts-noto-color-emoji fonts-ebgaramond >/dev/null \
+  && echo -e "${GREEN}OK: python3-venv, rsync, curl, fonts present${RESET}" \
   || echo -e "${YELLOW}WARNING: apt install had errors${RESET}"
 
 # --- Service user: no login, no home dir contents, no sudo ----------------------
