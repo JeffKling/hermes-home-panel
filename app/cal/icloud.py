@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 from datetime import date, datetime, timedelta
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from .common import Calendar, Event
@@ -15,14 +16,16 @@ from .common import Calendar, Event
 URL = "https://caldav.icloud.com"
 
 
-def _client():
+def _client(url: str = URL):
+    """iCloud puts each account on its own host (pNN-caldav.icloud.com), so calendar
+    requests must use a client for that host, not the caldav.icloud.com entry point."""
     import caldav  # imported lazily so the app starts even if the package is missing
 
     user = os.environ.get("ICLOUD_CALDAV_USER", "")
     pw = os.environ.get("ICLOUD_CALDAV_APP_PASSWORD", "")
     if not user or not pw:
         raise RuntimeError("iCloud not set up: run  sudo panel-cal secret icloud")
-    return caldav.DAVClient(url=URL, username=user, password=pw, timeout=20)
+    return caldav.DAVClient(url=url, username=user, password=pw, timeout=20)
 
 
 def configured() -> bool:
@@ -77,12 +80,17 @@ def events(cals: list[Calendar], start: datetime, end: datetime, tz: ZoneInfo) -
     if not cals:
         return []
     out: list[Event] = []
-    with _client() as client:
-        for cal in cals:
-            remote = client.calendar(url=cal.id)
-            for obj in remote.search(start=start, end=end, event=True, expand=True):
-                for comp in obj.icalendar_instance.walk("VEVENT"):
-                    ev = vevent_to_event(comp, cal.key, tz)
-                    if ev:
-                        out.append(ev)
+    by_host: dict[str, list[Calendar]] = {}
+    for cal in cals:
+        u = urlsplit(cal.id)
+        by_host.setdefault(f"{u.scheme}://{u.netloc}", []).append(cal)
+    for host, group in by_host.items():
+        with _client(host) as client:
+            for cal in group:
+                remote = client.calendar(url=cal.id)
+                for obj in remote.search(start=start, end=end, event=True, expand=True):
+                    for comp in obj.icalendar_instance.walk("VEVENT"):
+                        ev = vevent_to_event(comp, cal.key, tz)
+                        if ev:
+                            out.append(ev)
     return out
