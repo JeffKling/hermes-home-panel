@@ -27,7 +27,7 @@ HOST_LC=$(hostname | tr '[:upper:]' '[:lower:]')
 # --- Which panel config belongs to this host ---------------------------------
 PANEL_YAML=$(ls "$REPO_DIR"/panels/panel-*-"$HOST_LC".yaml 2>/dev/null | head -1)
 [ -n "$PANEL_YAML" ] || { echo -e "${RED}FATAL: no panels/panel-*-${HOST_LC}.yaml in repo${RESET}"; exit 1; }
-echo -e "${CYAN}repo   : ${REPO_DIR} ($(git -C "$REPO_DIR" log --oneline -1 2>/dev/null))${RESET}"
+echo -e "${CYAN}repo   : ${REPO_DIR} ($(git -c safe.directory="$REPO_DIR" -C "$REPO_DIR" log --oneline -1 2>/dev/null))${RESET}"
 echo -e "${CYAN}config : ${PANEL_YAML}${RESET}"
 
 # --- Packages ------------------------------------------------------------------
