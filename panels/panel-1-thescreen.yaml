@@ -41,6 +41,12 @@ model:
   name: claude-sonnet-5-5
   reasoning_effort: low
   console_workspace: home-panel-1   # $20/month cap
+  # Hermes toolsets (applied by hand 2026-12-07 with `hermes tools disable`; backup of
+  # ~/.hermes/config.yaml taken first). CLI keeps only low-risk tools:
+  toolsets_enabled: [clarify, memory, session_search, skills, todo, vision, web]
+  toolsets_disabled: [terminal, code_execution, file, browser, computer_use, delegation,
+                      cronjob, connections, image_gen, tts, mobile_device]
+  max_turns: 25                 # was 150
 
 voice:
   wake_word: true
